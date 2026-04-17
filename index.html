@@ -1,0 +1,645 @@
+<\!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Energy — Quote Tool</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.3/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:20px;margin-bottom:16px}
+.fl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;color:#1e293b;background:#fff;outline:none;font-family:Arial,sans-serif}
+input:focus,select:focus,textarea:focus{border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,.15)}
+table{width:100%;border-collapse:collapse}
+th{background:#f8fafc;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;padding:8px 6px;text-align:left;border-bottom:2px solid #e2e8f0}
+td{padding:6px 4px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:12px;padding:28px;width:90%;max-width:600px;max-height:90vh;overflow-y:auto}
+#pq,#pw{display:none;position:absolute;left:-9999px;top:0;width:816px}
+@media print{body>*{display:none\!important}#pq,#pw{display:block\!important;position:static\!important;width:100%}}
+</style>
+</head>
+<body>
+<div id="auth-screen" style="position:fixed;inset:0;background:#f1f5f9;z-index:9999;display:flex;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:40px;width:100%;max-width:380px;text-align:center">
+    <div style="font-size:26px;font-weight:bold;color:#16a34a;margin-bottom:6px">Modern Energy</div>
+    <div style="color:#64748b;font-size:14px;margin-bottom:28px">Quote &amp; Work Order Tool</div>
+    <input id="pwd-input" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkPwd()"
+      style="width:100%;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-bottom:10px;outline:none;font-family:Arial,sans-serif"/>
+    <div id="pwd-error" style="display:none;color:#dc2626;font-size:13px;margin-bottom:10px">Incorrect password. Please try again.</div>
+    <button onclick="checkPwd()" style="width:100%;padding:11px;background:#16a34a;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer">Sign In</button>
+    <div style="margin-top:20px;font-size:11px;color:#94a3b8">Modern Energy LLC &bull; Worcester, MA</div>
+  </div>
+</div>
+<script>
+  (function(){
+    if(sessionStorage.getItem('me_auth')==='1'){
+      document.getElementById('auth-screen').style.display='none';
+    }
+    document.getElementById('pwd-input').focus();
+  })();
+  function checkPwd(){
+    var v=document.getElementById('pwd-input').value;
+    if(v==='Modernenergy123$'){
+      sessionStorage.setItem('me_auth','1');
+      document.getElementById('auth-screen').style.display='none';
+    } else {
+      document.getElementById('pwd-error').style.display='block';
+      document.getElementById('pwd-input').value='';
+      document.getElementById('pwd-input').focus();
+    }
+  }
+</script>
+<div id="root"></div>
+<div id="pq"></div>
+<div id="pw"></div>
+<script id="catalog-data" type="application/json">[{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH09KTAP1/ASUH09KTAS: Orion XLTH+ Wall Mount Single Zone -22\u00b0F","model":"AOUH09KTAP1/ASUH09KTAS","btus":9000,"rebate":843.75,"price":6646.71},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH12KTAP1/ASUH12KTAS: Orion XLTH+ Wall Mount Single Zone -22\u00b0F","model":"AOUH12KTAP1/ASUH12KTAS","btus":12000,"rebate":1125.0,"price":7212.99},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH15KTAP1/ASUH15KTAS: Orion XLTH+ Wall Mount Single Zone -22\u00b0F","model":"AOUH15KTAP1/ASUH15KTAS","btus":14500,"rebate":1359.375,"price":7637.7},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH09KZAH1/ASUH09KZAS: Orion XLTH Wall Mount Single Zone -15\u00b0F","model":"AOUH09KZAH1/ASUH09KZAS","btus":9000,"rebate":843.75,"price":6646.71},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH12KZAH1/ASUH12KZAS: Orion XLTH Wall Mount Single Zone -15\u00b0F","model":"AOUH12KZAH1/ASUH12KZAS","btus":12000,"rebate":1125.0,"price":7212.99},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH15KZAH1/ASUH15KZAS: Orion XLTH Wall Mount Single Zone -15\u00b0F","model":"AOUH15KZAH1/ASUH15KZAS","btus":14500,"rebate":1359.375,"price":7637.7},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH18KZAH1/ASUH18KZAS: Orion XLTH Wall Mount Single Zone -15\u00b0F","model":"AOUH18KZAH1/ASUH18KZAS","btus":18000,"rebate":1687.5,"price":6646.71},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH24KZAH1/ASUH24KZAS: Orion XLTH Wall Mount Single Zone -15\u00b0F","model":"AOUH24KZAH1/ASUH24KZAS","btus":22000,"rebate":2062.5,"price":7212.99},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH09KMAS1/ASUH09KMAS: Altair 700 Wall Mount Single Zone","model":"AOUH09KMAS1/ASUH09KMAS","btus":9000,"rebate":843.75,"price":6646.71},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH12KMAS1/ASUH12KMAS: Altair 700 Wall Mount Single Zone","model":"AOUH12KMAS1/ASUH12KMAS","btus":12000,"rebate":1125.0,"price":7212.99},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH09KPAS1/ASUH09KPAS: Altair 500 Wall Mount Single Zone","model":"AOUH09KPAS1/ASUH09KPAS","btus":9000,"rebate":843.75,"price":7637.7},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH12KPAS1/ASUH12KPAS: Altair 500 Wall Mount Single Zone","model":"AOUH12KPAS1/ASUH12KPAS","btus":12000,"rebate":1125.0,"price":6646.71},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH18KPAS1/ASUH18KPAS: Altair 500 Wall Mount Single Zone","model":"AOUH18KPAS1/ASUH18KPAS","btus":16500,"rebate":1546.875,"price":7212.99},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH24KPAS1/ASUH24KPAS: Altair 500 Wall Mount Single Zone","model":"AOUH24KPAS1/ASUH24KPAS","btus":22000,"rebate":2062.5,"price":7637.7},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH30KPAS1/ASUH30KPAS: Altair 500 Wall Mount Single Zone","model":"AOUH30KPAS1/ASUH30KPAS","btus":28000,"rebate":2625.0,"price":7920.84},{"brand":"Fujitsu","type":"Single_Wall","name":"AOUH36KPAS1/ASUH36KPAS: Altair 500 Wall Mount Single Zone","model":"AOUH36KPAS1/ASUH36KPAS","btus":34500,"rebate":3234.375,"price":9336.54},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH18KUAS1/ABUH18KUAS: Hyper-Heat -5\u00b0F, Ceiling Suspended Mount, Single Zone","model":"AOUH18KUAS1/ABUH18KUAS","btus":18000,"rebate":1687.5,"price":6646.71},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH24KUAS1/ABUH24KUAS: Hyper-Heat -5\u00b0F, Ceiling Suspended Mount, Single Zone","model":"AOUH24KUAS1/ABUH24KUAS","btus":24000,"rebate":2250.0,"price":7311.38},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH30KUAS1/ABUH30KUAS: Hyper-Heat -5\u00b0F, Ceiling Suspended Mount, Single Zone","model":"AOUH30KUAS1/ABUH30KUAS","btus":30000,"rebate":2812.5,"price":8042.52},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH36KUAS1/ABUH36KUAS: Hyper-Heat -5\u00b0F, Ceiling Suspended Mount, Single Zone","model":"AOUH36KUAS1/ABUH36KUAS","btus":36000,"rebate":3375.0,"price":8846.77},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH30KUAH1/ABUH30KUAS: Hyper-Heat -5\u00b0F, Ceiling Suspended Mount, Single Zone","model":"AOUH30KUAH1/ABUH30KUAS","btus":30000,"rebate":2812.5,"price":7212.99},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH36KUAH1/ABUH36KUAS: Hyper-Heat -5\u00b0F, Ceiling Suspended Mount, Single Zone","model":"AOUH36KUAH1/ABUH36KUAS","btus":36000,"rebate":3375.0,"price":7637.7},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH18KUAS1/AUUH18KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH18KUAS1/AUUH18KUAS","btus":18000,"rebate":1687.5,"price":8487.12},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH24KUAS1/AUUH24KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH24KUAS1/AUUH24KUAS","btus":24000,"rebate":2250.0,"price":9335.83},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH30KUAS1/AUUH30KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH30KUAS1/AUUH30KUAS","btus":30000,"rebate":2812.5,"price":10269.42},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH36KUAS1/AUUH36KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH36KUAS1/AUUH36KUAS","btus":36000,"rebate":3375.0,"price":11296.36},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH42KUAS1/AUUH42KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH42KUAS1/AUUH42KUAS","btus":42000,"rebate":3937.5,"price":12425.99},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH48KUAS1/AUUH48KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH48KUAS1/AUUH48KUAS","btus":48000,"rebate":4500.0,"price":13668.59},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH30KUAH1/AUUH30KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH30KUAH1/AUUH30KUAS","btus":30000,"rebate":2812.5,"price":15035.45},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH36KUAH1/AUUH36KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH36KUAH1/AUUH36KUAS","btus":36000,"rebate":3375.0,"price":16539.0},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH48KUAH1/AUUH48KUAS : Centauri Ceiling Cassette -5\u00b0F(Large)","model":"AOUH48KUAH1/AUUH48KUAS","btus":48000,"rebate":4500.0,"price":18192.9},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH09KUAS/ACUH09KUAS: Centauri Ceiling Cassette -5\u00b0F (drop Ceiling only)","model":"AOUH09KUAS/ACUH09KUAS","btus":48000,"rebate":4500.0,"price":6646.71},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH12KUAS/ACUH12KUAS: Centauri Ceiling Cassette -5\u00b0F (drop Ceiling only)","model":"AOUH12KUAS/ACUH12KUAS","btus":48000,"rebate":4500.0,"price":7311.38},{"brand":"Fujitsu","type":"Single_Ceiling_Cassette","name":"AOUH18KUAS/ACUH18KUAS: Centauri Ceiling Cassette -5\u00b0F (drop Ceiling only)","model":"AOUH18KUAS/ACUH18KUAS","btus":48000,"rebate":4500.0,"price":8042.52},{"brand":"Fujitsu","type":"Multizone_Condenser","name":"AOUH18KWAH2: Aquila XLTH Outdoor unit -15\u00b0F, 2 Zones","model":"AOUH18KWAH2","btus":18000,"rebate":1687.5,"price":8429.85},{"brand":"Fujitsu","type":"Multizone_Condenser","name":"AOUH24KWAH3: Aquila XLTH Outdoor unit -15\u00b0F, 3 Zones","model":"AOUH24KWAH3","btus":22000,"rebate":2062.5,"price":8920.84},{"brand":"Fujitsu","type":"Multizone_Condenser","name":"AOUH36KWAH4: Aquila XLTH Outdoor unit -15\u00b0F, 4 Zones","model":"AOUH36KWAH4","btus":36000,"rebate":3300.0,"price":10053.4},{"brand":"Fujitsu","type":"Multizone_Condenser","name":"AOUH18KWAS2: Aquila Outdoor unit, 2 Zones","model":"AOUH18KWAS2","btus":18000,"rebate":1687.5,"price":7222.0},{"brand":"Fujitsu","type":"Multizone_Condenser","name":"AOUH24KWAS3: Aquila Outdoor unit, 3 Zones","model":"AOUH24KWAS3","btus":22000,"rebate":2062.5,"price":8071.42},{"brand":"Fujitsu","type":"Multizone_Condenser","name":"AOUH36KWAS4: Aquila Outdoor unit, 4 Zones","model":"AOUH36KWAS4","btus":36000,"rebate":3375.0,"price":9062.41},{"brand":"Fujitsu","type":"Multizone_Condenser","name":"AOUH45KWAS5: Aquila Outdoor unit, 5 Zones","model":"AOUH45KWAS5","btus":45000,"rebate":4218.75,"price":9911.83},{"brand":"Fujitsu","type":"Multizone_Wall","name":"ASUH07KPAS: Wall Mounted Unit: White","model":"ASUH07KPAS","btus":0,"rebate":0,"price":2258.04},{"brand":"Fujitsu","type":"Multizone_Wall","name":"ASUH09KPAS: Wall Mounted Unit: White","model":"ASUH09KPAS","btus":0,"rebate":0,"price":2399.61},{"brand":"Fujitsu","type":"Multizone_Wall","name":"ASUH12KPAS: Wall Mounted Unit: White","model":"ASUH12KPAS","btus":0,"rebate":0,"price":2541.18},{"brand":"Fujitsu","type":"Multizone_Wall","name":"ASUH15KPAS: Wall Mounted Unit: White","model":"ASUH15KPAS","btus":0,"rebate":0,"price":2619.04},{"brand":"Fujitsu","type":"Multizone_Wall","name":"ASUH18KPAS: Wall Mounted Unit: White","model":"ASUH18KPAS","btus":0,"rebate":0,"price":2682.75},{"brand":"Fujitsu","type":"Multizone_Wall","name":"ASUH24KPAS: Wall Mounted Unit: White","model":"ASUH24KPAS","btus":0,"rebate":0,"price":2965.89},{"brand":"Fujitsu","type":"Multizone_Ceiling_Cassette","name":"ACUH07KUAS: 2'x2' Drop Ceiling Cassette","model":"ACUH07KUAS","btus":0,"rebate":0,"price":2965.89},{"brand":"Fujitsu","type":"Multizone_Ceiling_Cassette","name":"ACUH09KUAS: 2'x2' Drop Ceiling Cassette","model":"ACUH09KUAS","btus":0,"rebate":0,"price":2966.89},{"brand":"Fujitsu","type":"Multizone_Ceiling_Cassette","name":"ACUH12KUAS: 2'x2' Drop Ceiling Cassette","model":"ACUH12KUAS","btus":0,"rebate":0,"price":3532.17},{"brand":"Fujitsu","type":"Multizone_Ceiling_Cassette","name":"ACUH18KUAS: 2'x2' Drop Ceiling Cassette","model":"ACUH18KUAS","btus":0,"rebate":0,"price":4240.02},{"brand":"Fujitsu","type":"Multizone_MidStatic","name":"ARUH12KUAS: Ducted (Mid-Static 0.12-0.80)","model":"ARUH12KUAS","btus":0,"rebate":0,"price":5317.34},{"brand":"Fujitsu","type":"Multizone_MidStatic","name":"ARUH18KUAS: Ducted (Mid-Static 0.12-0.80)","model":"ARUH18KUAS","btus":0,"rebate":0,"price":5318.34},{"brand":"Fujitsu","type":"Multizone_MidStatic","name":"ADUH07KUAS: Ducted (Low-Static 0.00 - 0.36)","model":"ADUH07KUAS","btus":0,"rebate":0,"price":5319.34},{"brand":"Fujitsu","type":"Multizone_MidStatic","name":"ADUH09KUAS: Ducted (Low-Static 0.00 - 0.36)","model":"ADUH09KUAS","btus":0,"rebate":0,"price":5982.84},{"brand":"Fujitsu","type":"Multizone_MidStatic","name":"ADUH12KUAS: Ducted (Low-Static 0.00 - 0.36)","model":"ADUH12KUAS","btus":0,"rebate":0,"price":6648.34},{"brand":"Fujitsu","type":"Multizone_MidStatic","name":"ADUH18KUAS: Ducted (Low-Static 0.00 - 0.36)","model":"ADUH18KUAS","btus":0,"rebate":0,"price":7313.84},{"brand":"Fujitsu","type":"Multizone_MidStatic","name":"ADUH24KUAS: Ducted (Low-Static 0.00 - 0.36)","model":"ADUH24KUAS","btus":0,"rebate":0,"price":7978.34},{"brand":"Fujitsu","type":"MidStatic_Duct","name":"AOUH12KUAS1/ARUH12KUAS: Ducted -5\u00b0F (Mid-Static 0.12-0.80)","model":"AOUH12KUAS1/ARUH12KUAS","btus":12000,"rebate":1125.0,"price":12419.85},{"brand":"Fujitsu","type":"MidStatic_Duct","name":"AOUH18KUAS1/ARUH18KUAS: Ducted -5\u00b0F (Mid-Static 0.12-0.80)","model":"AOUH18KUAS1/ARUH18KUAS","btus":18000,"rebate":1687.5,"price":12919.85},{"brand":"Fujitsu","type":"MidStatic_Duct","name":"AOUH24KUAS1/ARUH24KUAS: Ducted -5\u00b0F (Mid-Static 0.12-0.80)","model":"AOUH24KUAS1/ARUH24KUAS","btus":24000,"rebate":2250.0,"price":14021.53},{"brand":"Fujitsu","type":"MidStatic_Duct","name":"AOUH30KUAS1/ARUH30KUAS: Ducted -5\u00b0F (Mid-Static 0.12-0.80)","model":"AOUH30KUAS1/ARUH30KUAS","btus":30000,"rebate":2812.5,"price":14985.49},{"brand":"Fujitsu","type":"MidStatic_Duct","name":"AOUH36KUAS1/ARUH36KUAS: Ducted -5\u00b0F (Mid-Static 0.12-0.80)","model":"AOUH36KUAS1/ARUH36KUAS","btus":18000,"rebate":3375.0,"price":17464.25},{"brand":"Fujitsu","type":"MidStatic_Duct","name":"AOUH42KUAS1/ARUH42KUAS: Ducted -5\u00b0F (Mid-Static 0.12-0.80)","model":"AOUH42KUAS1/ARUH42KUAS","btus":42000,"rebate":3937.5,"price":18841.34},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH12KUAS1/AMUH12KUAS: Multi Position Air Handler -5\u00b0F","model":"AOUH12KUAS1/AMUH12KUAS","btus":12000,"rebate":1125.0,"price":15529.92},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH18KUAS1/AMUH18KUAS: Multi Position Air Handler -5\u00b0F","model":"AOUH18KUAS1/AMUH18KUAS","btus":18000,"rebate":1687.5,"price":17082.91},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH24KUAS1/AMUH24KUAS: Multi Position Air Handler -5\u00b0F","model":"AOUH24KUAS1/AMUH24KUAS","btus":24000,"rebate":2250.0,"price":18791.2},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH30KUAS1/AMUH30KUAS: Multi Position Air Handler -5\u00b0F","model":"AOUH30KUAS1/AMUH30KUAS","btus":30000,"rebate":2812.5,"price":20670.32},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH36KUAS1/AMUH36KUAS: Multi Position Air Handler -5\u00b0F","model":"AOUH36KUAS1/AMUH36KUAS","btus":36000,"rebate":3375.0,"price":22737.36},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH48KUAS1/AMUH48KUAS: Multi Position Air Handler -5\u00b0F","model":"AOUH48KUAS1/AMUH48KUAS","btus":48000,"rebate":4500.0,"price":18119.32},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH30KUAH1/AMUH30KUAS: Multi Position Air Handler -15\u00b0F","model":"AOUH30KUAH1/AMUH30KUAS","btus":30000,"rebate":2812.5,"price":19414.02},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH36KUAH1/AMUH36KUAS: Multi Position Air Handler -15\u00b0F","model":"AOUH36KUAH1/AMUH36KUAS","btus":36000,"rebate":3375.0,"price":21414.02},{"brand":"Fujitsu","type":"F_Central_Systems","name":"AOUH48KUAH1/AMUH48KUAS: Multi Position Air Handler -15\u00b0F","model":"AOUH48KUAH1/AMUH48KUAS","btus":48000,"rebate":4500.0,"price":21415.02},{"brand":"Fujitsu","type":"F_Central_Systems","name":"UTZ-EU08MSB2 Electric Backup Heat Kit","model":"UTZ-EU08MSB2 Electric Backup Heat Kit","btus":0,"rebate":0,"price":1159.34},{"brand":"Fujitsu","type":"Controls","name":"Cielo Breeze Max (1 per ductless unit) BM101WA","model":"","btus":0,"rebate":0,"price":266.0},{"brand":"Fujitsu","type":"Controls","name":"Cielo Smart Eco (1 per heating zone) TE102WA","model":"","btus":0,"rebate":0,"price":597.0},{"brand":"Fujitsu","type":"Controls","name":"Ecobee Lite 7 Pro (EB-STATE7P-01)","model":"","btus":0,"rebate":0,"price":695.0},{"brand":"Fujitsu","type":"Duct","name":"Balance, Seal, Modify, and Insulate Existing Ductwork","model":"","btus":0,"rebate":0,"price":2000.0},{"brand":"Fujitsu","type":"Duct","name":"Balance, Seal and Modify Existing Ductwork","model":"","btus":0,"rebate":0,"price":1650.0},{"brand":"Fujitsu","type":"Duct","name":"Duct work for applicable rooms with vent covers","model":"","btus":0,"rebate":0,"price":1932.0},{"brand":"Fujitsu","type":"Electrical","name":"200 Amp Upgrade","model":"","btus":0,"rebate":0,"price":4980.0},{"brand":"Fujitsu","type":"Electrical","name":"200 Amp Underground Service Upgrade","model":"","btus":0,"rebate":0,"price":8480.0},{"brand":"Fujitsu","type":"Electrical","name":"Panel Swap","model":"","btus":0,"rebate":0,"price":2541.5},{"brand":"Fujitsu","type":"Electrical","name":"Subpanel (6 spots)","model":"","btus":0,"rebate":0,"price":848.0},{"brand":"Fujitsu","type":"Electrical","name":"Subpanel (12 spots)","model":"","btus":0,"rebate":0,"price":1248.0},{"brand":"Fujitsu","type":"Misc","name":"Wifi Adapter (KSAIF0601AA)","model":"","btus":0,"rebate":0,"price":220.0},{"brand":"Fujitsu","type":"Misc","name":"State HP Hot Water Heater: 50 Gallon Model# HPSX-50-DHPT (Includes $750 instant rebate)","model":"","btus":0,"rebate":0,"price":4375.0},{"brand":"Fujitsu","type":"Misc","name":"State HP Hot Water Heater: 80 Gallon Model# HPSX-80-DHPT (Includes $750 instant rebate)","model":"","btus":0,"rebate":0,"price":5925.0},{"brand":"Fujitsu","type":"Misc","name":"Reframe Attic Hatch","model":"","btus":0,"rebate":0,"price":499.0},{"brand":"Fujitsu","type":"Misc","name":"Add 1st floor electric baseboard","model":"","btus":0,"rebate":0,"price":649.0},{"brand":"Fujitsu","type":"Misc","name":"ERV FV-10VEC2 Panasonic 40-120 CFM","model":"","btus":0,"rebate":0,"price":3969.5},{"brand":"Fujitsu","type":"Misc","name":"ERV FV04VE1 Panasonic 40 CFM","model":"","btus":0,"rebate":0,"price":2955.15},{"brand":"Fujitsu","type":"Misc","name":"Reframe out hatch","model":"","btus":0,"rebate":0,"price":475.0},{"brand":"Fujitsu","type":"Misc","name":"iWave","model":"","btus":0,"rebate":0,"price":698.0},{"brand":"Fujitsu","type":"Misc","name":"Oil Tank Removal","model":"","btus":0,"rebate":0,"price":1090.0},{"brand":"Fujitsu","type":"Misc","name":"Boiler System Removal/ system (does not include oil tanks or siding repairs)","model":"","btus":0,"rebate":0,"price":860.0},{"brand":"Fujitsu","type":"Misc","name":"Old System Removal/ system (does not include boilers, oil tanks or siding repairs)","model":"","btus":0,"rebate":0,"price":498.0},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-FX06NLHZ / MSZ-FX06NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-FX06NLHZ / MSZ-FX06NL","btus":6000,"rebate":562.5,"price":7250.95},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-FX09NLHZ / MSZ-FX09NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-FX09NLHZ / MSZ-FX09NL","btus":9000,"rebate":843.75,"price":7868.71},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-FX12NLHZ / MSZ-FX12NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-FX12NLHZ / MSZ-FX12NL","btus":12000,"rebate":1125.0,"price":8332.03},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-FX15NLHZ / MSZ-FX15NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-FX15NLHZ / MSZ-FX15NL","btus":15000,"rebate":1406.25,"price":8640.91},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-FX18NLHZ / MSZ-FX18NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-FX18NLHZ / MSZ-FX18NL","btus":17000,"rebate":1593.75,"price":10185.31},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-GX09NALHZ / MSZ-GX09NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-GX09NALHZ / MSZ-GX09NL","btus":9000,"rebate":843.75,"price":6478.75},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-GX12NALHZ / MSZ-GX12NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-GX12NALHZ / MSZ-GX12NL","btus":12000,"rebate":1125.0,"price":7096.51},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-GX15NLHZ / MSZ-GX15NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-GX15NLHZ / MSZ-GX15NL","btus":14000,"rebate":1312.5,"price":7559.83},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-GX18NLHZ / MSZ-GX18NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-GX18NLHZ / MSZ-GX18NL","btus":18000,"rebate":1687.5,"price":7868.71},{"brand":"Mitsubishi","type":"M_Single_Wall","name":"MUZ-GX24NLHZ / MSZ-GX24NL: Hyper-Heat (-13\u00b0F), Wall Mount, Single Zone","model":"MUZ-GX24NLHZ / MSZ-GX24NL","btus":22400,"rebate":2100.0,"price":9360.99},{"brand":"Mitsubishi","type":"M_Single_Floor","name":"SUZ-AA09NLHZ / MFZ-KX09NL: Hyper-Heat (-13\u00b0F), Floor/wall Mount, Single Zone","model":"SUZ-AA09NLHZ / MFZ-KX09NL","btus":9000,"rebate":843.75,"price":7250.95},{"brand":"Mitsubishi","type":"M_Single_Floor","name":"SUZ-AA12NLHZ / MFZ-KX12NL: Hyper-Heat (-13\u00b0F), Floor/wall Mount, Single Zone","model":"SUZ-AA12NLHZ / MFZ-KX12NL","btus":12000,"rebate":1125.0,"price":7868.71},{"brand":"Mitsubishi","type":"M_Single_Floor","name":"SUZ-AA15NLHZ / MFZ-KX15NL: Hyper-Heat (-13\u00b0F), Floor/wall Mount, Single Zone","model":"SUZ-AA15NLHZ / MFZ-KX15NL","btus":15000,"rebate":1406.25,"price":8332.03},{"brand":"Mitsubishi","type":"M_Single_Floor","name":"SUZ-AA18NLHZ / MFZ-KX18NL: Hyper-Heat (-13\u00b0F), Floor/wall Mount, Single Zone","model":"SUZ-AA18NLHZ / MFZ-KX18NL","btus":18000,"rebate":1687.5,"price":6942.07},{"brand":"Mitsubishi","type":"M_Single_Ceiling_Cassette","name":"SUZ-AA09NLHZ / MLZ-KX09NL: Hyper-Heat (-13\u00b0F), Ceiling Cassette, Single Zone","model":"SUZ-AA09NLHZ / MLZ-KX09NL","btus":0,"rebate":843.75,"price":9258.67},{"brand":"Mitsubishi","type":"M_Single_Ceiling_Cassette","name":"SUZ-AA12NLHZ / MLZ-KX12NL: Hyper-Heat (-13\u00b0F), Ceiling Cassette, Single Zone","model":"SUZ-AA12NLHZ / MLZ-KX12NL","btus":15000,"rebate":1406.25,"price":10030.87},{"brand":"Mitsubishi","type":"M_Single_Ceiling_Cassette","name":"SUZ-AA18NLHZ / MLZ-KX18NL: Hyper-Heat (-13\u00b0F), Ceiling Cassette, Single Zone","model":"SUZ-AA18NLHZ / MLZ-KX18NL","btus":16400,"rebate":1537.5,"price":10803.07},{"brand":"Mitsubishi","type":"M_Multizone_Condenser","name":"MXZ-2D20NLHZ: Hyper-Heat (-13\u00b0F), Outdoor Unit, 2-Zones","model":"MXZ-2D20NLHZ","btus":20000,"rebate":1875.0,"price":8874.83},{"brand":"Mitsubishi","type":"M_Multizone_Condenser","name":"MXZ-3D24NLHZ: Hyper-Heat (-13\u00b0F), Outdoor Unit, 2 or 3 Zones","model":"MXZ-3D24NLHZ","btus":24000,"rebate":2250.0,"price":10000.95},{"brand":"Mitsubishi","type":"M_Multizone_Condenser","name":"MXZ-3D30NLHZ: Hyper-Heat (-13\u00b0F), Outdoor Unit, 2 or 3 Zones","model":"MXZ-3D30NLHZ","btus":28400,"rebate":2662.5,"price":10876.43},{"brand":"Mitsubishi","type":"M_Multizone_Condenser","name":"MXZ-SM36NLHZ: Hyper-Heat (-13\u00b0F), Outdoor Unit, 2 to 4 Zone w/ Branch Box","model":"MXZ-SM36NLHZ","btus":36000,"rebate":3375.0,"price":11181.45},{"brand":"Mitsubishi","type":"M_Multizone_Condenser","name":"MXZ-SM42NLHZ: Hyper-Heat (-13\u00b0F), Outdoor Unit, 2 to 5 Zones w/ Branch Box","model":"MXZ-SM42NLHZ","btus":42000,"rebate":3937.5,"price":11928.56},{"brand":"Mitsubishi","type":"M_Multizone_Condenser","name":"MXZ-SM48NLHZ: Hyper-Heat (-13\u00b0F), Outdoor Unit, 2 to 8 Zones w/ Branch Box","model":"MXZ-SM48NLHZ","btus":48000,"rebate":4500.0,"price":12727.14},{"brand":"Mitsubishi","type":"M_Multizone_Condenser","name":"MXZ-SM60NLHZ: Heat Pump to 5\u00b0F, Outdoor Unit, 2 to 8 Zones w/ Branch Box","model":"MXZ-SM60NLHZ","btus":60000,"rebate":5625.0,"price":13557.58},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-GX06NL: Wall Mounted Unit: White","model":"MSZ-GX06NL","btus":0,"rebate":0,"price":2545.42},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-GX09NL: Wall Mounted Unit: White","model":"MSZ-GX09NL","btus":0,"rebate":0,"price":2705.01},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-GX12NL: Wall Mounted Unit: White","model":"MSZ-GX12NL","btus":0,"rebate":0,"price":2864.6},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-GX15NL: Wall Mounted Unit: White","model":"MSZ-GX15NL","btus":0,"rebate":0,"price":2952.37},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-GX18NL: Wall Mounted Unit: White","model":"MSZ-GX18NL","btus":0,"rebate":0,"price":3024.19},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-GX24NL: Wall Mounted Unit: White","model":"MSZ-GX24NL","btus":0,"rebate":0,"price":3343.36},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-EX09NLS *Not approved for use with MXZ-SM Smart Multi units*: Wall Mounted Unit: Designer Silver","model":"MSZ-EX09NLS *Not approved for use with MXZ-SM Smart Multi units*","btus":0,"rebate":0,"price":2835.9},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-EX12NLS *Not approved for use with MXZ-SM Smart Multi units*: Wall Mounted Unit: Designer Silver","model":"MSZ-EX12NLS *Not approved for use with MXZ-SM Smart Multi units*","btus":0,"rebate":0,"price":3003.21},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-EX15NLS *Not approved for use with MXZ-SM Smart Multi units*: Wall Mounted Unit: Designer Silver","model":"MSZ-EX15NLS *Not approved for use with MXZ-SM Smart Multi units*","btus":0,"rebate":0,"price":3095.23},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-EX18NLS *Not approved for use with MXZ-SM Smart Multi units*: Wall Mounted Unit: Designer Silver","model":"MSZ-EX18NLS *Not approved for use with MXZ-SM Smart Multi units*","btus":0,"rebate":0,"price":3170.52},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-EX09NLB *Not approved for use with MXZ-SM Smart Multi units*: Wall Mounted Unit: Designer Black","model":"MSZ-EX09NLB *Not approved for use with MXZ-SM Smart Multi units*","btus":0,"rebate":0,"price":2835.9},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-EX12NLB *Not approved for use with MXZ-SM Smart Multi units*: Wall Mounted Unit: Designer Black","model":"MSZ-EX12NLB *Not approved for use with MXZ-SM Smart Multi units*","btus":0,"rebate":0,"price":3003.21},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-EX15NLB *Not approved for use with MXZ-SM Smart Multi units*: Wall Mounted Unit: Designer Black","model":"MSZ-EX15NLB *Not approved for use with MXZ-SM Smart Multi units*","btus":0,"rebate":0,"price":3095.23},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-EX18NLB *Not approved for use with MXZ-SM Smart Multi units*: Wall Mounted Unit: Designer Black","model":"MSZ-EX18NLB *Not approved for use with MXZ-SM Smart Multi units*","btus":0,"rebate":0,"price":3170.52},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-FX06NL: Wall Mounted Unit: White w/ 3D Infrared Comfort Sensor","model":"MSZ-FX06NL","btus":0,"rebate":0,"price":2726.83},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-FX09NL: Wall Mounted Unit: White w/ 3D Infrared Comfort Sensor","model":"MSZ-FX09NL","btus":0,"rebate":0,"price":2835.9},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-FX12NL: Wall Mounted Unit: White w/ 3D Infrared Comfort Sensor","model":"MSZ-FX12NL","btus":0,"rebate":0,"price":3003.21},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-FX15NL: Wall Mounted Unit: White w/ 3D Infrared Comfort Sensor","model":"MSZ-FX15NL","btus":0,"rebate":0,"price":3095.23},{"brand":"Mitsubishi","type":"M_Multizone_Wall","name":"MSZ-FX18NL: Wall Mounted Unit: White w/ 3D Infrared Comfort Sensor","model":"MSZ-FX18NL","btus":0,"rebate":0,"price":3170.52},{"brand":"Mitsubishi","type":"M_Multizone_Ceiling_Cassette","name":"MLZ-KX06NL: Ceiling Cassette","model":"MLZ-KX06NL","btus":0,"rebate":0,"price":3035.26},{"brand":"Mitsubishi","type":"M_Multizone_Ceiling_Cassette","name":"MLZ-KX09NL: Ceiling Cassette","model":"MLZ-KX09NL","btus":0,"rebate":0,"price":3236.51},{"brand":"Mitsubishi","type":"M_Multizone_Ceiling_Cassette","name":"MLZ-KX12NL: Ceiling Cassette","model":"MLZ-KX12NL","btus":0,"rebate":0,"price":3853.27},{"brand":"Mitsubishi","type":"M_Multizone_Ceiling_Cassette","name":"MLZ-KX18NL: Ceiling Cassette","model":"MLZ-KX18NL","btus":0,"rebate":0,"price":4625.47},{"brand":"Mitsubishi","type":"M_Multizone_Floor","name":"MFZ-KX09NL: Floor Unit","model":"MFZ-KX09NL","btus":0,"rebate":0,"price":2887.7},{"brand":"Mitsubishi","type":"M_Multizone_Floor","name":"MFZ-KX12NL: Floor Unit","model":"MFZ-KX12NL","btus":0,"rebate":0,"price":3048.58},{"brand":"Mitsubishi","type":"M_Multizone_Floor","name":"MFZ-KX15NL: Floor Unit","model":"MFZ-KX15NL","btus":0,"rebate":0,"price":3209.45},{"brand":"Mitsubishi","type":"M_Multizone_Floor","name":"MFZ-KX18NL: Floor Unit","model":"MFZ-KX18NL","btus":0,"rebate":0,"price":3531.2},{"brand":"Mitsubishi","type":"M_Multizone_MidStatic","name":"PEAD-AA09NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"PEAD-AA09NL","btus":0,"rebate":0,"price":6042.43},{"brand":"Mitsubishi","type":"M_Multizone_MidStatic","name":"PEAD-AA12NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"PEAD-AA12NL","btus":0,"rebate":0,"price":6798.68},{"brand":"Mitsubishi","type":"M_Multizone_MidStatic","name":"PEAD-AA15NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"PEAD-AA15NL","btus":0,"rebate":0,"price":7554.93},{"brand":"Mitsubishi","type":"M_Multizone_MidStatic","name":"PEAD-AA18NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"PEAD-AA18NL","btus":0,"rebate":0,"price":8311.18},{"brand":"Mitsubishi","type":"M_Multizone_MidStatic","name":"PEAD-AA24NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"PEAD-AA24NL","btus":0,"rebate":0,"price":9067.43},{"brand":"Mitsubishi","type":"M_Multizone_MidStatic","name":"PEAD-AA30NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"PEAD-AA30NL","btus":0,"rebate":0,"price":9823.68},{"brand":"Mitsubishi","type":"M_Multizone_MidStatic","name":"PEAD-AA36NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"PEAD-AA36NL","btus":0,"rebate":0,"price":10579.93},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-AA18NL: Intelli-HEAT Cased Coil 14.5\"","model":"PAA-AA18NL","btus":0,"rebate":0,"price":5398.68},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-BA18NL: Intelli-HEAT Cased Coil 17.5\"","model":"PAA-BA18NL","btus":0,"rebate":0,"price":5498.68},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-AA24NL: Intelli-HEAT Cased Coil 14.5\"","model":"PAA-AA24NL","btus":0,"rebate":0,"price":5898.68},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-BA24NL: Intelli-HEAT Cased Coil 17.5\"","model":"PAA-BA24NL","btus":0,"rebate":0,"price":5998.68},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-AA30NL: Intelli-HEAT Cased Coil 14.5\"","model":"PAA-AA30NL","btus":0,"rebate":0,"price":6454.94},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-BA30NL: Intelli-HEAT Cased Coil 17.5\"","model":"PAA-BA30NL","btus":0,"rebate":0,"price":6554.94},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-AA36NL: Intelli-HEAT Cased Coil 17.5\"","model":"PAA-AA36NL","btus":0,"rebate":0,"price":6967.43},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-BA36NL: Intelli-HEAT Cased Coil 21\"","model":"PAA-BA36NL","btus":0,"rebate":0,"price":7067.43},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-A42BA1: Intelli-HEAT Cased Coil 17.5\"    No  Mass Save Rebate","model":"PAA-A42BA1","btus":0,"rebate":0,"price":7567.5},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"PAA-A42CA1: Intelli-HEAT Cased Coil 21\"    No  Mass Save Rebate","model":"PAA-A42CA1","btus":0,"rebate":0,"price":7676.5},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"SVZ-AP12NL: Central Ducted (Static Pressure 0.3-0.8)","model":"SVZ-AP12NL","btus":0,"rebate":0,"price":7398.68},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"SVZ-AP18NL: Central Ducted (Static Pressure 0.3-0.8)","model":"SVZ-AP18NL","btus":0,"rebate":0,"price":7854.94},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"SVZ-AP24NL: Central Ducted (Static Pressure 0.3-0.8)","model":"SVZ-AP24NL","btus":0,"rebate":0,"price":8311.18},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"SVZ-AP30NL: Central Ducted (Static Pressure 0.3-0.8)","model":"SVZ-AP30NL","btus":0,"rebate":0,"price":9067.43},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"SVZ-AP36NL NO MASS SAVE REBATE, Double check rebate #'s","model":"SVZ-AP36NL","btus":0,"rebate":0,"price":9822.68},{"brand":"Mitsubishi","type":"M_Multizone_Central","name":"EH08-SVZ-M Electric Backup Strip","model":"EH08-SVZ-M Electric Backup Strip","btus":0,"rebate":0,"price":1083.5},{"brand":"Mitsubishi","type":"M_MidStatic_Duct","name":"SUZ-AA09NLHZ / PEAD-AA09NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"SUZ-AA09NLHZ / PEAD-AA09NL","btus":9000,"rebate":843.75,"price":11173.73},{"brand":"Mitsubishi","type":"M_MidStatic_Duct","name":"SUZ-AA12NLHZ / PEAD-AA12NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"SUZ-AA12NLHZ / PEAD-AA12NL","btus":12000,"rebate":1125.0,"price":12074.63},{"brand":"Mitsubishi","type":"M_MidStatic_Duct","name":"SUZ-AA15NLHZ / PEAD-AA15NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"SUZ-AA15NLHZ / PEAD-AA15NL","btus":15000,"rebate":1406.25,"price":13104.23},{"brand":"Mitsubishi","type":"M_MidStatic_Duct","name":"SUZ-AA18NLHZ / PEAD-AA18NL: Ducted (Mid-Static Duct 0.2-0.6)","model":"SUZ-AA18NLHZ / PEAD-AA18NL","btus":18000,"rebate":1687.5,"price":14005.13},{"brand":"Mitsubishi","type":"M_MidStatic_Duct","name":": Ducted (Mid-Static Duct 0.2-0.6)","model":"","btus":24000,"rebate":2250.0,"price":16321.73},{"brand":"Mitsubishi","type":"M_MidStatic_Duct","name":": Ducted (Mid-Static Duct 0.2-0.6)","model":"","btus":36000,"rebate":3375.0,"price":17608.73},{"brand":"Mitsubishi","type":"M_Central_Systems","name":"SUZ-AA18NLHZ / SVZ-AP18NL: Hyper-Heat (-13\u00b0F), Central Heat Pump for Heating & Cooling","model":"SUZ-AA18NLHZ / SVZ-AP18NL","btus":18000,"rebate":1687.5,"price":14513.95},{"brand":"Mitsubishi","type":"M_Central_Systems","name":"SUZ-AK24NLHZ / SVZ-AP24NL: Hyper-Heat (-13\u00b0F), Central Heat Pump for Heating & Cooling","model":"SUZ-AK24NLHZ / SVZ-AP24NL","btus":24000,"rebate":2250.0,"price":15723.95},{"brand":"Mitsubishi","type":"M_Central_Systems","name":"SUZ-AK30NLHZ / SVZ-AP30NL: Hyper-Heat (-13\u00b0F), Central Heat Pump for Heating & Cooling","model":"SUZ-AK30NLHZ / SVZ-AP30NL","btus":30000,"rebate":2812.5,"price":16933.95},{"brand":"Mitsubishi","type":"M_Central_Systems","name":"SUZ-AK36NLHZ / SVZ-AP36NL: Hyper-Heat (-13\u00b0F), Central Heat Pump for Heating & Cooling","model":"SUZ-AK36NLHZ / SVZ-AP36NL","btus":36000,"rebate":3375.0,"price":18143.95},{"brand":"Mitsubishi","type":"M_Central_Systems","name":"SUZ-AA12NLHZ / SVZ-AP12NL: Hyper-Heat (-13\u00b0F), Central Heat Pump for Heating & Cooling","model":"SUZ-AA12NLHZ / SVZ-AP12NL","btus":12000,"rebate":1125.0,"price":19143.95},{"brand":"Mitsubishi","type":"M_Central_Systems","name":"SUZ-AK48NLHZ / SVZ-AP48NL: Hyper-Heat (-13\u00b0F), Central Heat Pump for Heating & Cooling","model":"SUZ-AK48NLHZ / SVZ-AP48NL","btus":48000,"rebate":4500.0,"price":21143.95},{"brand":"Mitsubishi","type":"M_Central_Systems","name":"SUZ-AK60NL / SVZ-AP60NL (No Mass Save rebate): Central Heat Pump for Heating & Cooling","model":"SUZ-AK60NL / SVZ-AP60NL (No Mass Save rebate)","btus":60000,"rebate":5625.0,"price":23143.95},{"brand":"Mitsubishi","type":"M_Central_Systems","name":": Hyper-Heat (-13\u00b0F), 14.5\" HYBRID A-Coil for Heating & Cooling","model":"","btus":0,"rebate":0,"price":11221.98},{"brand":"Mitsubishi","type":"M_Central_Systems","name":": Hyper-Heat (-13\u00b0F), 17.5\" HYBRID A-Coil for Heating & Cooling","model":"","btus":0,"rebate":0,"price":11275.87},{"brand":"Mitsubishi","type":"M_Central_Systems","name":": Hyper-Heat (-13\u00b0F), 14.5\" HYBRID A-Coil for Heating & Cooling","model":"","btus":0,"rebate":0,"price":12798.22},{"brand":"Mitsubishi","type":"M_Central_Systems","name":": Hyper-Heat (-13\u00b0F), 17.5\" HYBRID A-Coil for Heating & Cooling","model":"","btus":0,"rebate":0,"price":12844.28},{"brand":"Mitsubishi","type":"M_Central_Systems","name":": Hyper-Heat (-13\u00b0F), 17.5\" HYBRID A-Coil for Heating & Cooling","model":"","btus":0,"rebate":0,"price":14321.79},{"brand":"Mitsubishi","type":"M_Central_Systems","name":": Hyper-Heat (-13\u00b0F), 21\" HYBRID A-Coil for Heating & Cooling","model":"","btus":0,"rebate":0,"price":14374.24},{"brand":"Mitsubishi","type":"M_Central_Systems","name":": Hyper-Heat (-13\u00b0F), 17.5\" HYBRID A-Coil for Heating & Cooling","model":"","btus":0,"rebate":0,"price":15919.74},{"brand":"Mitsubishi","type":"M_Central_Systems","name":": Hyper-Heat (-13\u00b0F), 21\" HYBRID A-Coil for Heating & Cooling","model":"","btus":0,"rebate":0,"price":15968.31},{"brand":"Mitsubishi","type":"M_Central_Systems","name":"EH08-SVZ-S Electric Backup Strip","model":"EH08-SVZ-S Electric Backup Strip","btus":0,"rebate":0,"price":1083.5},{"brand":"Mitsubishi","type":"M_Controls","name":"PAC-WHS01HC-E: Kumo Station, PAC-USWHS002-WF-1: Kumo Cloud, C7089U1006/U: Outdoor Temp Sensor","model":"","btus":0,"rebate":0,"price":266.0},{"brand":"Mitsubishi","type":"Duct","name":"Balance, Seal, Modify, and Insulate Existing Ductwork","model":"","btus":0,"rebate":0,"price":2000.0},{"brand":"Mitsubishi","type":"Duct","name":"Balance, Seal and Modify Existing Ductwork","model":"","btus":0,"rebate":0,"price":1650.0},{"brand":"Mitsubishi","type":"Duct","name":"Duct work for applicable rooms with vent covers","model":"","btus":0,"rebate":0,"price":1932.0},{"brand":"Mitsubishi","type":"Electrical","name":"200 Amp Upgrade","model":"","btus":0,"rebate":0,"price":4980.0},{"brand":"Mitsubishi","type":"Electrical","name":"200 Amp Underground Service Upgrade","model":"","btus":0,"rebate":0,"price":8480.0},{"brand":"Mitsubishi","type":"Electrical","name":"Panel Swap","model":"","btus":0,"rebate":0,"price":2541.5},{"brand":"Mitsubishi","type":"Electrical","name":"Subpanel (6 spots)","model":"","btus":0,"rebate":0,"price":848.0},{"brand":"Mitsubishi","type":"Electrical","name":"Subpanel (12 spots)","model":"","btus":0,"rebate":0,"price":1248.0},{"brand":"Mitsubishi","type":"Misc","name":"Wifi Adapter (KSAIF0601AA)","model":"","btus":0,"rebate":0,"price":220.0},{"brand":"Mitsubishi","type":"Misc","name":"State HP Hot Water Heater: 50 Gallon Model# HPSX-50-DHPT (Includes $750 instant rebate)","model":"","btus":0,"rebate":0,"price":4375.0},{"brand":"Mitsubishi","type":"Misc","name":"State HP Hot Water Heater: 80 Gallon Model# HPSX-80-DHPT (Includes $750 instant rebate)","model":"","btus":0,"rebate":0,"price":5925.0},{"brand":"Mitsubishi","type":"Misc","name":"ERV FV-10VEC2 Panasonic 40-120 CFM","model":"","btus":0,"rebate":0,"price":3969.5},{"brand":"Mitsubishi","type":"Misc","name":"ERV FV04VE1 Panasonic 40 CFM","model":"","btus":0,"rebate":0,"price":2955.15},{"brand":"Mitsubishi","type":"Misc","name":"Reframe out hatch","model":"","btus":0,"rebate":0,"price":375.0},{"brand":"Mitsubishi","type":"Misc","name":"iWave","model":"","btus":0,"rebate":0,"price":698.0},{"brand":"Mitsubishi","type":"Misc","name":"Oil Tank Removal","model":"","btus":0,"rebate":0,"price":1180.0},{"brand":"Mitsubishi","type":"Misc","name":"Boiler System Removal/ system (does not include oil tanks or siding repairs)","model":"","btus":0,"rebate":0,"price":860.0},{"brand":"Mitsubishi","type":"Misc","name":"Old System Removal/ system (does not include boilers, oil tanks or siding repairs)","model":"","btus":0,"rebate":0,"price":498.0},{"brand":"Bryant","type":"B_Single_Wall","name":"37MAHAQ06AA3 / 615AHAQ06XA3: Hyper-Heat -22\u00b0F, Wall Mount, Single Zone: 6k","model":"37MAHAQ06AA3 / 615AHAQ06XA3","btus":6000,"rebate":562.5,"price":6146.71},{"brand":"Bryant","type":"B_Single_Wall","name":"37MAHAQ09AA3 / 615AHAQ09XA3: Hyper-Heat -22\u00b0F, Wall Mount, Single Zone: 9k","model":"37MAHAQ09AA3 / 615AHAQ09XA3","btus":9000,"rebate":843.75,"price":6712.99},{"brand":"Bryant","type":"B_Single_Wall","name":"37MAHAQ12AA3 / 615AHAQ12XA3: Hyper-Heat -22\u00b0F, Wall Mount, Single Zone: 12k","model":"37MAHAQ12AA3 / 615AHAQ12XA3","btus":12000,"rebate":1125.0,"price":7137.7},{"brand":"Bryant","type":"B_Single_Wall","name":"37MAHAQ18AA3 / 615AHAQ18XA3: Hyper-Heat -22\u00b0F, Wall Mount, Single Zone: 18k","model":"37MAHAQ18AA3 / 615AHAQ18XA3","btus":18000,"rebate":1687.5,"price":7420.84},{"brand":"Bryant","type":"B_Single_Wall","name":"37MAHAQ24AA3 / 615AHAQ24XA3: Hyper-Heat -22\u00b0F, Wall Mount, Single Zone: 24k","model":"37MAHAQ24AA3 / 615AHAQ24XA3","btus":24000,"rebate":2250.0,"price":8432.76},{"brand":"Bryant","type":"B_Single_Wall","name":"37MAHAQ33AA3 / 615AHAQ33XA3: Hyper-Heat -22\u00b0F, Wall Mount, Single Zone: 33k","model":"37MAHAQ33AA3 / 615AHAQ33XA3","btus":33000,"rebate":3093.75,"price":9768.82},{"brand":"Bryant","type":"B_Single_Wall","name":"37MARAQ36AA3 / 615AHAQ36XA3:  Wall Mount, Single Zone: 36k","model":"37MARAQ36AA3 / 615AHAQ36XA3","btus":36000,"rebate":3375.0,"price":10986.54},{"brand":"Bryant","type":"B_Single_Floor","name":"37MAHAQ09AA3 / 45MBFAQ09XA3: Hyper-Heat -22\u00b0F, Floor/wall Mount, Single Zone: 9k","model":"37MAHAQ09AA3 / 45MBFAQ09XA3","btus":9000,"rebate":843.75,"price":6644.71},{"brand":"Bryant","type":"B_Single_Floor","name":"37MAHAQ12AA3 / 45MBFAQ12XA3: Hyper-Heat -22\u00b0F, Floor/wall Mount, Single Zone: 12k","model":"37MAHAQ12AA3 / 45MBFAQ12XA3","btus":12000,"rebate":1125.0,"price":7144.71},{"brand":"Bryant","type":"B_Single_Floor","name":"37MAHAQ18AA3 / 45MBFAQ16XA3: Hyper-Heat -22\u00b0F, Floor/wall Mount, Single Zone: 16k","model":"37MAHAQ18AA3 / 45MBFAQ16XA3","btus":16000,"rebate":1500.0,"price":500.0},{"brand":"Bryant","type":"B_Single_Floor","name":"37MAHAQ18AA3 / 45MCFAQ18XA3: Hyper-Heat -22\u00b0F, Low Wall/ Ceiling Mount, Single Zone: 18k","model":"37MAHAQ18AA3 / 45MCFAQ18XA3","btus":18000,"rebate":1500.0,"price":7144.71},{"brand":"Bryant","type":"B_Single_Floor","name":"37MAHAQ24AA3 / 45MCFAQ24XA3: Hyper-Heat -22\u00b0F, Low Wall/ Ceiling Mount, Single Zone: 24k","model":"37MAHAQ24AA3 / 45MCFAQ24XA3","btus":24000,"rebate":1500.0,"price":7644.71},{"brand":"Bryant","type":"B_Single_Ceiling_Cassette","name":"37MAHAQ09AA3 / 45MBCAQ12XA3: -22\u00b0F Ceiling Cassette 4 Way (drop ceiling Only): 9k","model":"37MAHAQ09AA3 / 45MBCAQ12XA3","btus":9000,"rebate":843.75,"price":8487.12},{"brand":"Bryant","type":"B_Single_Ceiling_Cassette","name":"37MAHAQ12AA3 / 45MBCAQ12XA3: -22\u00b0F Ceiling Cassette 4 Way (drop ceiling Only): 12k","model":"37MAHAQ12AA3 / 45MBCAQ12XA3","btus":12000,"rebate":1125.0,"price":9194.97},{"brand":"Bryant","type":"B_Single_Ceiling_Cassette","name":"37MAHAQ18AA3 / 45MBCAQ18XA3: -22\u00b0F Ceiling Cassette 4 Way (drop ceiling Only): 18k","model":"37MAHAQ18AA3 / 45MBCAQ18XA3","btus":18000,"rebate":1687.5,"price":9902.82},{"brand":"Bryant","type":"B_Single_Ceiling_Cassette","name":"37MAHAQ24AA3 / 40MBCAQ24XA3: -22\u00b0F Ceiling Cassette 4 Way (drop ceiling Only): 24k","model":"37MAHAQ24AA3 / 40MBCAQ24XA3","btus":24000,"rebate":2250.0,"price":10610.67},{"brand":"Bryant","type":"B_Single_Ceiling_Cassette","name":"37MAHAQ06AA3 / 45MCCAQ06XA3: -22\u00b0F Ceiling Cassette One Way (14\" Wide): 6k","model":"37MAHAQ06AA3 / 45MCCAQ06XA3","btus":6000,"rebate":562.5,"price":8487.12},{"brand":"Bryant","type":"B_Single_Ceiling_Cassette","name":"37MAHAQ12AA3 / 45MCCAQ12XA3: -22\u00b0F Ceiling Cassette One Way (14\" Wide): 12k","model":"37MAHAQ12AA3 / 45MCCAQ12XA3","btus":12000,"rebate":1125.0,"price":9194.97},{"brand":"Bryant","type":"B_Single_Ceiling_Cassette","name":"37MAHAQ18AA3 / 45MCCAQ18XA3: -22\u00b0F Ceiling Cassette One Way (14\" Wide): 18k","model":"37MAHAQ18AA3 / 45MCCAQ18XA3","btus":18000,"rebate":1687.5,"price":11318.52},{"brand":"Bryant","type":"B_MultiZ_Condenser","name":"37MGHAQ18CA3: Hyper-Heat -22\u00b0F, Outdoor Unit, Up to 3 zones: 18k","model":"37MGHAQ18CA3","btus":18000,"rebate":1687.5,"price":7929.85},{"brand":"Bryant","type":"B_MultiZ_Condenser","name":"37MGHAQ24DA3: Hyper-Heat -22\u00b0F, Outdoor Unit, Up to 4 zones: 24k","model":"37MGHAQ24DA3","btus":24000,"rebate":2250.0,"price":8429.85},{"brand":"Bryant","type":"B_MultiZ_Condenser","name":"37MGHAQ30EA3: Hyper-Heat -22\u00b0F, Outdoor Unit, Up to 5 zones : 30k","model":"37MGHAQ30EA3","btus":30000,"rebate":2812.5,"price":8920.84},{"brand":"Bryant","type":"B_MultiZ_Condenser","name":"37MGHAQ36EA3: Hyper-Heat -22\u00b0F, Outdoor Unit, Up to 5 zones : 36k","model":"37MGHAQ36EA3","btus":36000,"rebate":3375.0,"price":10053.4},{"brand":"Bryant","type":"B_MultiZ_Condenser","name":"37MGHAQ48FA3: Hyper-Heat -22\u00b0F, Outdoor Unit, Up to 6 zones : 48k","model":"37MGHAQ48FA3","btus":48000,"rebate":4500.0,"price":7221.0},{"brand":"Bryant","type":"B_MultiZ_Condenser","name":"37MGHAQ55FA3: Hyper-Heat -22\u00b0F, Outdoor Unit, Up to 6 zones : 55k","model":"37MGHAQ55FA3","btus":55000,"rebate":5156.25,"price":7222.0},{"brand":"Bryant","type":"B_MultiZ_Wall","name":"615AHAQ06XA3: Wall Mounted Unit: White: 6k","model":"615AHAQ06XA3","btus":6000,"rebate":0,"price":2258.04},{"brand":"Bryant","type":"B_MultiZ_Wall","name":"615AHAQ09XA3: Wall Mounted Unit: White: 9k","model":"615AHAQ09XA3","btus":9000,"rebate":0,"price":2258.04},{"brand":"Bryant","type":"B_MultiZ_Wall","name":"615AHAQ12XA3: Wall Mounted Unit: White: 12k","model":"615AHAQ12XA3","btus":12000,"rebate":0,"price":2399.61},{"brand":"Bryant","type":"B_MultiZ_Wall","name":"615AHAQ18XA3: Wall Mounted Unit: White: 18k","model":"615AHAQ18XA3","btus":18000,"rebate":0,"price":2541.18},{"brand":"Bryant","type":"B_MultiZ_Wall","name":"615AHAQ24XA3: Wall Mounted Unit: White: 24k","model":"615AHAQ24XA3","btus":24000,"rebate":0,"price":2619.04},{"brand":"Bryant","type":"B_MultiZ_Wall","name":"615AHAQ33XA3: Wall Mounted Unit: White: 33k","model":"615AHAQ33XA3","btus":33000,"rebate":0,"price":2619.04},{"brand":"Bryant","type":"B_MultiZ_Ceiling_Cassette","name":"45MBCAQ12XA3: 2x2 Ceiling Cassette (Drop Ceiling Only): 12k","model":"45MBCAQ12XA3","btus":12000,"rebate":0,"price":3532.17},{"brand":"Bryant","type":"B_MultiZ_Ceiling_Cassette","name":"45MBCAQ18XA3: 2x2 Ceiling Cassette (Drop Ceiling Only): 18k","model":"45MBCAQ18XA3","btus":18000,"rebate":0,"price":4240.02},{"brand":"Bryant","type":"B_MultiZ_Ceiling_Cassette","name":"40MBCAQ24XA3: 2x2 Ceiling Cassette (Drop Ceiling Only): 24k","model":"40MBCAQ24XA3","btus":24000,"rebate":0,"price":4241.02},{"brand":"Bryant","type":"B_MultiZ_Ceiling_Cassette","name":"45MCCAQ06XA3: Ceiling Cassette (One Way): 6k","model":"45MCCAQ06XA3","btus":6000,"rebate":0,"price":4241.02},{"brand":"Bryant","type":"B_MultiZ_Ceiling_Cassette","name":"45MCCAQ12XA3: Ceiling Cassette (One Way): 12k","model":"45MCCAQ12XA3","btus":12000,"rebate":0,"price":4241.02},{"brand":"Bryant","type":"B_MultiZ_Ceiling_Cassette","name":"45MCCAQ18XA3: Ceiling Cassette (One Way): 18k","model":"45MCCAQ18XA3","btus":18000,"rebate":0,"price":4242.02},{"brand":"Bryant","type":"B_MultiZ_Floor","name":"45MBFAQ09XA3: Low Wall Mount: 9k","model":"45MBFAQ09XA3","btus":9000,"rebate":0,"price":2541.18},{"brand":"Bryant","type":"B_MultiZ_Floor","name":"45MBFAQ12XA3: Low Wall Mount: 12k","model":"45MBFAQ12XA3","btus":12000,"rebate":0,"price":2542.18},{"brand":"Bryant","type":"B_MultiZ_Floor","name":"45MBFAQ16XA3: Low Wall Mount: 16k","model":"45MBFAQ16XA3","btus":16000,"rebate":0,"price":2542.18},{"brand":"Bryant","type":"B_MultiZ_Floor","name":"45MCFAQ18XA3: Low Wall or Ceiling Mount: 18k","model":"45MCFAQ18XA3","btus":18000,"rebate":0,"price":2543.18},{"brand":"Bryant","type":"B_MultiZ_Floor","name":"45MCFAQ24XA3: Low Wall or Ceiling Mount: 24k","model":"45MCFAQ24XA3","btus":24000,"rebate":0,"price":2543.18},{"brand":"Bryant","type":"B_MultiZ_HighStatic","name":"45MBDAQ12XH3: Ducted (High-Static .64): 12k","model":"45MBDAQ12XH3","btus":12000,"rebate":0,"price":5982.84},{"brand":"Bryant","type":"B_MultiZ_HighStatic","name":"45MBDAQ18XH3: Ducted (High-Static .68): 18k","model":"45MBDAQ18XH3","btus":18000,"rebate":0,"price":6648.34},{"brand":"Bryant","type":"B_MultiZ_HighStatic","name":"45MBDAQ24XH3: Ducted (High-Static .80): 24k","model":"45MBDAQ24XH3","btus":24000,"rebate":0,"price":7313.84},{"brand":"Bryant","type":"B_MultiZ_Central","name":"45MBAAQ18XB3: 18k Ducted AHU","model":"45MBAAQ18XB3","btus":18000,"rebate":0,"price":7316.84},{"brand":"Bryant","type":"B_MultiZ_Central","name":"45MBAAQ24XB3: 24k Ducted AHU","model":"45MBAAQ24XB3","btus":24000,"rebate":0,"price":7317.84},{"brand":"Bryant","type":"B_MultiZ_Central","name":"45MBAAQ30XB3: 30k Ducted AHU","model":"45MBAAQ30XB3","btus":30000,"rebate":0,"price":7318.84},{"brand":"Bryant","type":"B_MultiZ_Central","name":"45MBAAQ36XB3: 36k Ducted AHU","model":"45MBAAQ36XB3","btus":36000,"rebate":0,"price":7319.84},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ09AA3 / 45MBDAQ06XA3: Ducted (Low-Static): 6k","model":"37MAHAQ09AA3 / 45MBDAQ06XA3","btus":6000,"rebate":843.75,"price":11955.89},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ09AA3 / 45MBDAQ09XA3: Ducted (Low-Static): 9k","model":"37MAHAQ09AA3 / 45MBDAQ09XA3","btus":9000,"rebate":843.75,"price":11955.89},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ12AA3 / 45MBDAQ12XA3: Ducted (Low-Static): 12k","model":"37MAHAQ12AA3 / 45MBDAQ12XA3","btus":12000,"rebate":1125.0,"price":12919.85},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ18AA3 / 45MBDAQ18XA3: Ducted (Low-Static): 18k","model":"37MAHAQ18AA3 / 45MBDAQ18XA3","btus":18000,"rebate":1687.5,"price":14017.53},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ12AA3 / 45MBDAQ12XH3: Ducted (High-Static 0.80): 12k","model":"37MAHAQ12AA3 / 45MBDAQ12XH3","btus":12000,"rebate":1125.0,"price":14018.53},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ18AA3 / 45MBDAQ18XH3: Ducted (High-Static 0.80): 18k","model":"37MAHAQ18AA3 / 45MBDAQ18XH3","btus":18000,"rebate":1687.5,"price":14019.53},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ24AA3 / 45MBDAQ24XH3: Ducted (High-Static 0.80): 24k","model":"37MAHAQ24AA3 / 45MBDAQ24XH3","btus":24000,"rebate":2250.0,"price":14020.53},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ36AA3 / 45MBDAQ36XH3: Ducted (High-Static 0.80): 36k","model":"37MAHAQ36AA3 / 45MBDAQ36XH3","btus":36000,"rebate":3375.0,"price":14019.53},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ48AA3 / 45MBDAQ48XH3: Ducted (High-Static 0.80): 48k","model":"37MAHAQ48AA3 / 45MBDAQ48XH3","btus":48000,"rebate":4500.0,"price":14020.53},{"brand":"Bryant","type":"B_Highstatic_Duct","name":"37MAHAQ60AA3 / 45MBDAQ58XH3: Ducted (High-Static 0.80): 58k","model":"37MAHAQ60AA3 / 45MBDAQ58XH3","btus":58000,"rebate":5437.5,"price":14021.53},{"brand":"Bryant","type":"B_Central_Systems","name":"37MUHAQ18AA3 / 45MUAAQ18XX3: Hyper-Heat -22\u00b0F, Central Heat Pump for Heating & Cooling","model":"37MUHAQ18AA3 / 45MUAAQ18XX3","btus":18000,"rebate":1687.5,"price":15029.92},{"brand":"Bryant","type":"B_Central_Systems","name":"37MUHAQ24AA3 / 45MUAAQ24XX3: Hyper-Heat -22\u00b0F, Central Heat Pump for Heating & Cooling","model":"37MUHAQ24AA3 / 45MUAAQ24XX3","btus":24000,"rebate":2250.0,"price":16824.62},{"brand":"Bryant","type":"B_Central_Systems","name":"37MUHAQ30AA3 / 45MUAAQ30XX3: Hyper-Heat -22\u00b0F, Central Heat Pump for Heating & Cooling","model":"37MUHAQ30AA3 / 45MUAAQ30XX3","btus":30000,"rebate":2812.5,"price":17225.62},{"brand":"Bryant","type":"B_Central_Systems","name":"37MUHAQ36AA3 / 45MUAAQ36XX3: Hyper-Heat -22\u00b0F, Central Heat Pump for Heating & Cooling","model":"37MUHAQ36AA3 / 45MUAAQ36XX3","btus":36000,"rebate":3375.0,"price":16826.62},{"brand":"Bryant","type":"B_Central_Systems","name":": Hyper-Heat -22\u00b0F, Central Heat Pump for Heating & Cooling","model":"","btus":42000,"rebate":3937.5,"price":16827.62},{"brand":"Bryant","type":"B_Central_Systems","name":"37MUHAQ48AA3 / 45MUAAQ48XX3: Hyper-Heat -22\u00b0F, Central Heat Pump for Heating & Cooling","model":"37MUHAQ48AA3 / 45MUAAQ48XX3","btus":48000,"rebate":4500.0,"price":16827.62},{"brand":"Bryant","type":"B_Central_Systems","name":"37MUHAQ60AA3 / 45MUAAQ60XX3: Hyper-Heat -22\u00b0F, Central Heat Pump for Heating & Cooling","model":"37MUHAQ60AA3 / 45MUAAQ60XX3","btus":60000,"rebate":5625.0,"price":16828.62},{"brand":"Bryant","type":"B_Central_Systems","name":"EHKMC05KN  5kW Electric Heater Kit","model":"EHKMC05KN  5kW Electric Heater Kit","btus":0,"rebate":0,"price":1158.34},{"brand":"Bryant","type":"B_Central_Systems","name":"EHKMC10KN  10kW Electric Heater Kit","model":"EHKMC10KN  10kW Electric Heater Kit","btus":0,"rebate":0,"price":1359.34},{"brand":"Bryant","type":"Controls","name":"Cielo Breeze Max (1 per ductless unit) BM101WA","model":"","btus":0,"rebate":0,"price":685.0},{"brand":"Bryant","type":"Controls","name":"Ecobee Lite 7 Pro (EB-STATE7P-01)","model":"","btus":0,"rebate":0,"price":789.0},{"brand":"Bryant","type":"Duct","name":"Balance, Seal, Modify, and Insulate Existing Ductwork","model":"","btus":0,"rebate":0,"price":2000.0},{"brand":"Bryant","type":"Duct","name":"Balance, Seal and Modify Existing Ductwork","model":"","btus":0,"rebate":0,"price":1650.0},{"brand":"Bryant","type":"Duct","name":"Duct work for applicable rooms with vent covers","model":"","btus":0,"rebate":0,"price":1932.0},{"brand":"Bryant","type":"Electrical","name":"200 Amp Upgrade","model":"","btus":0,"rebate":0,"price":5000.0},{"brand":"Bryant","type":"Electrical","name":"200 Amp Underground Service Upgrade","model":"","btus":0,"rebate":0,"price":11500.0},{"brand":"Bryant","type":"Electrical","name":"Panel Swap","model":"","btus":0,"rebate":0,"price":2541.5},{"brand":"Bryant","type":"Electrical","name":"Subpanel (6 spots)","model":"","btus":0,"rebate":0,"price":848.0},{"brand":"Bryant","type":"Electrical","name":"Subpanel (12 spots)","model":"","btus":0,"rebate":0,"price":1248.0},{"brand":"Bryant","type":"Misc","name":"Wifi Adapter (KSAIF0701AA)","model":"","btus":0,"rebate":0,"price":220.0},{"brand":"Bryant","type":"Misc","name":"State HP Hot Water Heater: 50 Gallon Model# HPSX-50-DHPT (Includes $750 instant rebate)","model":"","btus":0,"rebate":0,"price":4375.0},{"brand":"Bryant","type":"Misc","name":"State HP Hot Water Heater: 80 Gallon Model# HPSX-80-DHPT (Includes $750 instant rebate)","model":"","btus":0,"rebate":0,"price":5925.0},{"brand":"Bryant","type":"Misc","name":"ERV FV-10VEC2 Panasonic 40-120 CFM","model":"","btus":0,"rebate":0,"price":5557.3},{"brand":"Bryant","type":"Misc","name":"ERV FV04VE1 Panasonic 40 CFM","model":"","btus":0,"rebate":0,"price":3940.2},{"brand":"Bryant","type":"Misc","name":"Reframe out hatch","model":"","btus":0,"rebate":0,"price":475.0},{"brand":"Bryant","type":"Misc","name":"iWave","model":"","btus":0,"rebate":0,"price":698.0},{"brand":"Bryant","type":"Misc","name":"Oil Tank Removal","model":"","btus":0,"rebate":0,"price":1090.0},{"brand":"Bryant","type":"Misc","name":"Boiler System Removal/ system (does not include oil tanks or siding repairs)","model":"","btus":0,"rebate":0,"price":860.0},{"brand":"Bryant","type":"Misc","name":"Old System Removal/ system (does not include boilers, oil tanks or siding repairs)","model":"","btus":0,"rebate":0,"price":498.0},{"brand":"Bryant","type":"VRF_Condenser","name":"AOU36RLAVM4  AIRSTAGE J-IV OUTDOOR HEAT PUMP 36K BTU 208/230 1-PHASE (9 ID)","model":"AOU36RLAVM4","btus":36000,"rebate":3750.0,"price":11690.92},{"brand":"Bryant","type":"VRF_Condenser","name":"AOU48RLAVM4 AIRSTAGE J-IV OUTDOOR HEAT PUMP 48K BTU 208/230 1-PHASE (12 ID)","model":"AOU48RLAVM4","btus":48000,"rebate":5000.0,"price":13006.06},{"brand":"Bryant","type":"VRF_Condenser","name":"AOU60RLAVM4 AIRSTAGE J-IV OUTDOOR HEAT PUMP 60K BTU 208/230 1-PHASE (15 ID)","model":"AOU60RLAVM4","btus":60000,"rebate":6250.0,"price":15378.79},{"brand":"Bryant","type":"VRF_Wall","name":"MMK-UP0071HP-UL VRF INDOOR 7K BTU WALL MOUNT","model":"MMK-UP0071HP-UL","btus":0,"rebate":0,"price":2612.5},{"brand":"Bryant","type":"VRF_Wall","name":"ASUA7TLAV2 VRF INDOOR 7K BTU WALL MOUNT","model":"ASUA7TLAV2","btus":0,"rebate":0,"price":2062.5},{"brand":"Bryant","type":"VRF_Wall","name":"ASUA9TLAV2 VRF INDOOR 9K BTU WALL MOUNT","model":"ASUA9TLAV2","btus":0,"rebate":0,"price":2337.5},{"brand":"Bryant","type":"VRF_Wall","name":"ASUA12TLAV2 VRF INDOOR 12K BTU WALL MOUNT","model":"ASUA12TLAV2","btus":0,"rebate":0,"price":2612.5},{"brand":"Bryant","type":"VRF_Wall","name":"ASUA14TLAV2 VRF INDOOR 14K BTU WALL MOUNT","model":"ASUA14TLAV2","btus":0,"rebate":0,"price":2887.5},{"brand":"Bryant","type":"VRF_Wall","name":"ASUA18TLAV2 VRF INDOOR 18K BTU WALL MOUNT","model":"ASUA18TLAV2","btus":0,"rebate":0,"price":3162.5},{"brand":"Bryant","type":"VRF_Wall","name":"ASUA24TLAV2 VRF INDOOR 24K BTU WALL MOUNT","model":"ASUA24TLAV2","btus":0,"rebate":0,"price":3437.5},{"brand":"Bryant","type":"VRF_Wall","name":"ASUA30TLAV2 VRF INDOOR 30K BTU WALL MOUNT","model":"ASUA30TLAV2","btus":0,"rebate":0,"price":3712.5},{"brand":"Bryant","type":"VRF_Wall","name":"ASUA36TLAV2 VRF INDOOR 36K BTU WALL MOUNT","model":"ASUA36TLAV2","btus":0,"rebate":0,"price":3987.5},{"brand":"Bryant","type":"VRF_Cassette","name":"AUUA4TLAV2 VRF INDOOR 4K BTU COMPACT CASSETTE","model":"AUUA4TLAV2","btus":0,"rebate":0,"price":2109.25},{"brand":"Bryant","type":"VRF_Cassette","name":"AUUA7TLAV2 VRF INDOOR 7K BTU COMPACT CASSETTE","model":"AUUA7TLAV2","btus":0,"rebate":0,"price":2384.25},{"brand":"Bryant","type":"VRF_Cassette","name":"AUUA9TLAV2 VRF INDOOR 9K BTU COMPACT CASSETTE","model":"AUUA9TLAV2","btus":0,"rebate":0,"price":2659.25},{"brand":"Bryant","type":"VRF_Cassette","name":"AUUA12TLAV2 VRF INDOOR 12K BTU COMPACT CASSETTE","model":"AUUA12TLAV2","btus":0,"rebate":0,"price":2934.25},{"brand":"Bryant","type":"VRF_Cassette","name":"AUUA14TLAV2 VRF INDOOR 14K BTU COMPACT CASSETTE","model":"AUUA14TLAV2","btus":0,"rebate":0,"price":3209.25},{"brand":"Bryant","type":"VRF_Cassette","name":"AUUA18TLAV2 VRF INDOOR 18K BTU COMPACT CASSETTE","model":"AUUA18TLAV2","btus":0,"rebate":0,"price":3801.0},{"brand":"Bryant","type":"VRF_Cassette","name":"AUUA24TLAV2 VRF INDOOR 24K BTU COMPACT CASSETTE","model":"AUUA24TLAV2","btus":0,"rebate":0,"price":4101.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"AGUA4TLAV2 VRF INDOOR 4K BTU FLOOR ONLY UNIT","model":"AGUA4TLAV2","btus":0,"rebate":0,"price":1925.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"AGUA7TLAV2 VRF INDOOR 7K BTU FLOOR ONLY UNIT","model":"AGUA7TLAV2","btus":0,"rebate":0,"price":2200.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"AGUA9TLAV2 VRF INDOOR 9K BTU FLOOR ONLY UNIT","model":"AGUA9TLAV2","btus":0,"rebate":0,"price":2475.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"AGUA12TLAV2 VRF INDOOR 12K BTU FLOOR ONLY UNIT","model":"AGUA12TLAV2","btus":0,"rebate":0,"price":2750.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"AGUA14TLAV2 VRF INDOOR 14K BTU FLOOR ONLY UNIT","model":"AGUA14TLAV2","btus":0,"rebate":0,"price":3025.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"ABUA12TLAV2 VRF INDOOR 12K BTU FLOOR/CEILING UNIT","model":"ABUA12TLAV2","btus":0,"rebate":0,"price":3300.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"ABUA14TLAV2 VRF INDOOR 14K BTU FLOOR/CEILING UNIT","model":"ABUA14TLAV2","btus":0,"rebate":0,"price":3575.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"ABUA18TLAV2 VRF INDOOR 18K BTU FLOOR/CEILING UNIT","model":"ABUA18TLAV2","btus":0,"rebate":0,"price":3850.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"ABUA24TLAV2 VRF INDOOR 24K BTU FLOOR/CEILING UNIT","model":"ABUA24TLAV2","btus":0,"rebate":0,"price":4125.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"ABUA30TLAV2 VRF INDOOR 30K BTU CEILING ONLY UNIT","model":"ABUA30TLAV2","btus":0,"rebate":0,"price":4400.0},{"brand":"Bryant","type":"VRF_Floor_Ceiling","name":"ABUA36TLAV2 VRF INDOOR 36K BTU CEILING ONLY UNIT","model":"ABUA36TLAV2","btus":0,"rebate":0,"price":4675.0},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUL4TLAV2 VRF INDOOR 4K BTU MIDSTATIC DUCTED UNIT","model":"ARUL4TLAV2","btus":0,"rebate":0,"price":5312.5},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUL7TLAV2 VRF INDOOR 7K BTU MIDSTATIC DUCTED UNIT","model":"ARUL7TLAV2","btus":0,"rebate":0,"price":5525.0},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUL9TLAV2 VRF INDOOR 9K BTU MIDSTATIC DUCTED UNIT","model":"ARUL9TLAV2","btus":0,"rebate":0,"price":5950.0},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUL12TLAV2 VRF INDOOR 12K BTU MIDSTATIC DUCTED UNIT","model":"ARUL12TLAV2","btus":0,"rebate":0,"price":6375.0},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUL14TLAV2 VRF INDOOR 14K BTU MIDSTATIC DUCTED UNIT","model":"ARUL14TLAV2","btus":0,"rebate":0,"price":6800.0},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUL18TLAV1 VRF INDOOR 18K BTU MIDSTATIC DUCTED UNIT","model":"ARUL18TLAV1","btus":0,"rebate":0,"price":7225.0},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUM24TLAV2 VRF INDOOR 24K BTU MIDSTATIC DUCTED UNIT","model":"ARUM24TLAV2","btus":0,"rebate":0,"price":7650.0},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUM30TLAV2 VRF INDOOR 30K BTU MIDSTATIC DUCTED UNIT","model":"ARUM30TLAV2","btus":0,"rebate":0,"price":8075.0},{"brand":"Bryant","type":"VRF_MidStaticDuct","name":"ARUM36RLAV2 VRF INDOOR 36K BTU MIDSTATIC DUCTED UNIT","model":"ARUM36RLAV2","btus":0,"rebate":0,"price":8500.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"MMD-UP0241HP-UL VRF INDOOR 24K BTU HIGH STATIC DUCTED UNIT","model":"MMD-UP0241HP-UL","btus":0,"rebate":0,"price":9000.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"MMD-UP0301HP-UL VRF INDOOR 30K BTU HIGH STATIC DUCTED UNIT","model":"MMD-UP0301HP-UL","btus":0,"rebate":0,"price":10312.5},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"MMD-UP0361HP-UL VRF INDOOR 36K BTU HIGH STATIC DUCTED UNIT","model":"MMD-UP0361HP-UL","btus":0,"rebate":0,"price":10875.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"MMD-UP0481HP-UL VRF INDOOR 48K BTU HIGH STATIC DUCTED UNIT","model":"MMD-UP0481HP-UL","btus":0,"rebate":0,"price":12750.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"MMD-UP0541HP-UL VRF INDOOR 54K BTU HIGH STATIC DUCTED UNIT","model":"MMD-UP0541HP-UL","btus":0,"rebate":0,"price":14250.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"MMD-UP0721HP-UL VRF INDOOR 72K BTU HIGH STATIC DUCTED UNIT","model":"MMD-UP0721HP-UL","btus":0,"rebate":0,"price":15750.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"MMD-UP0961HP-UL VRF INDOOR 96K BTU HIGH STATIC DUCTED UNIT","model":"MMD-UP0961HP-UL","btus":0,"rebate":0,"price":16875.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"ARUH36TLAV VRF INDOOR 36K BTU HIGH STATIC DUCTED UNIT","model":"ARUH36TLAV","btus":0,"rebate":0,"price":9022.5},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"ARUH48TLAV VRF INDOOR 48K BTU HIGH STATIC DUCTED UNIT","model":"ARUH48TLAV","btus":0,"rebate":0,"price":10875.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"ARUH60TLAV2 VRF INDOOR 60K BTU HIGH STATIC DUCTED UNIT","model":"ARUH60TLAV2","btus":0,"rebate":0,"price":11900.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"ARUH72TLAV2 VRF INDOOR 72K BTU HIGH STATIC DUCTED UNIT","model":"ARUH72TLAV2","btus":0,"rebate":0,"price":13650.0},{"brand":"Bryant","type":"VRF_HighStaticDuct","name":"ARUH96TLAV2 VRF INDOOR 96K BTU HIGH STATIC DUCTED UNIT","model":"ARUH96TLAV2","btus":0,"rebate":0,"price":14300.0},{"brand":"Bryant","type":"VRF_Central_Multiposition","name":"ARUX12TLAV2 VRF INDOOR 12K BTU MUTIPOSITION CENTRAL UNIT","model":"ARUX12TLAV2","btus":0,"rebate":0,"price":5100.0},{"brand":"Bryant","type":"VRF_Central_Multiposition","name":"ARUX18TLAV2 VRF INDOOR 18K BTU MUTIPOSITION CENTRAL UNIT","model":"ARUX18TLAV2","btus":0,"rebate":0,"price":6175.0},{"brand":"Bryant","type":"VRF_Central_Multiposition","name":"ARUX24TLAV2 VRF INDOOR 24K BTU MUTIPOSITION CENTRAL UNIT","model":"ARUX24TLAV2","btus":0,"rebate":0,"price":7350.0},{"brand":"Bryant","type":"VRF_Central_Multiposition","name":"ARUX30TLAV2 VRF INDOOR 30K BTU MUTIPOSITION CENTRAL UNIT","model":"ARUX30TLAV2","btus":0,"rebate":0,"price":8625.0},{"brand":"Bryant","type":"VRF_Central_Multiposition","name":"ARUX36TLAV2 VRF INDOOR 36K BTU MUTIPOSITION CENTRAL UNIT","model":"ARUX36TLAV2","btus":0,"rebate":0,"price":9375.0},{"brand":"Bryant","type":"VRF_Central_Multiposition","name":"ARUX48TLAV2 VRF INDOOR 48K BTU MUTIPOSITION CENTRAL UNIT","model":"ARUX48TLAV2","btus":0,"rebate":0,"price":10800.0},{"brand":"Bryant","type":"VRF_Central_Multiposition","name":"ARUX60TLAV2 VRF INDOOR 60K BTU MUTIPOSITION CENTRAL UNIT","model":"ARUX60TLAV2","btus":0,"rebate":0,"price":11600.0},{"brand":"Bryant","type":"VRF_Misc","name":"MBH PEK4B  nVENT CADDY PYRAMID EQUIPMENT SUPPORT KIT","model":"MBH PEK4B","btus":0,"rebate":0,"price":2600.0},{"brand":"Bryant","type":"VRF_OUTDOOR_AIR","name":"AAUA48TLAV VRF INDOOR 48K BTU FOR FRESH AIR INTAKE","model":"AAUA48TLAV","btus":0,"rebate":0,"price":11165.0},{"brand":"Bryant","type":"VRF_OUTDOOR_AIR","name":"AAUA72TLAV VRF INDOOR 72K BTU FOR FRESH AIR INTAKE","model":"AAUA72TLAV","btus":0,"rebate":0,"price":15015.0},{"brand":"Bryant","type":"VRF_OUTDOOR_AIR","name":"AAUA96TLAV VRF INDOOR 96K BTU FOR FRESH AIR INTAKE","model":"AAUA96TLAV","btus":0,"rebate":0,"price":18865.0},{"brand":"Bryant","type":"VRF_Controls","name":"Integrated Controls","model":"","btus":0,"rebate":0,"price":3220.0},{"brand":"Bryant","type":"VRF_Duct","name":"Office Duct Work (up to 15' run from air handler)","model":"","btus":0,"rebate":0,"price":1448.0},{"brand":"Bryant","type":"VRF_Duct","name":"Warehouse Duct Work (Up to 15' run from air handler)","model":"","btus":0,"rebate":0,"price":7497.0},{"brand":"Bryant","type":"VRF_Electrical","name":"120/240V 200A Panel","model":"","btus":0,"rebate":0,"price":4970.0},{"brand":"Bryant","type":"VRF_Electrical","name":"75 kVA 3-Phase 480V Delta to 208Y/120 Transformer","model":"","btus":0,"rebate":0,"price":14774.0},{"brand":"Bryant","type":"VRF_Electrical","name":"Panel Swap","model":"","btus":0,"rebate":0,"price":981.0},{"brand":"Bryant","type":"VRF_Electrical","name":"Subpanel (6 Circuits)","model":"","btus":0,"rebate":0,"price":1248.0},{"brand":"Bryant","type":"VRF_Electrical","name":"Subpanel (12 Circuits)","model":"","btus":0,"rebate":0,"price":2541.5},{"brand":"Bryant","type":"VRF_Electrical","name":"Subpanel (24 Circuits)","model":"","btus":0,"rebate":0,"price":2920.0},{"brand":"Bryant","type":"VRF_Electrical","name":"100' Indoor Electrical Run","model":"","btus":0,"rebate":0,"price":1000.0},{"brand":"Bryant","type":"VRF_Electrical","name":"50' Outdoor Electrical Run","model":"","btus":0,"rebate":0,"price":750.0},{"brand":"Bryant","type":"VRF_Electrical","name":"50' Thermostat Wire Run","model":"","btus":0,"rebate":0,"price":250.0},{"brand":"Bryant","type":"Misc","name":"Wifi Adapter (KSAIF0601AA)","model":"","btus":0,"rebate":0,"price":220.0},{"brand":"Bryant","type":"Misc","name":"State HP Hot Water Heater: 50 Gallon Model# HPSX-50-DHPT (Includes $750 instant rebate)","model":"","btus":0,"rebate":0,"price":4375.0},{"brand":"Bryant","type":"Misc","name":"State HP Hot Water Heater: 80 Gallon Model# HPSX-80-DHPT (Includes $750 instant rebate)","model":"","btus":0,"rebate":0,"price":5925.0},{"brand":"Bryant","type":"Misc","name":"ERV Renewaire Premium S Ventilator 30-130 CFM","model":"","btus":0,"rebate":0,"price":3386.36},{"brand":"Bryant","type":"Misc","name":"ERV Renewaire Premium L 30-280 CFM","model":"","btus":0,"rebate":0,"price":5086.12},{"brand":"Bryant","type":"Misc","name":"ERV CO2 Wall Mount Sensor","model":"","btus":0,"rebate":0,"price":1859.85},{"brand":"Bryant","type":"Misc","name":"ERV CO2 Duct Sensor","model":"","btus":0,"rebate":0,"price":2004.15},{"brand":"Bryant","type":"Misc","name":"ERV Occupancy Sensor Ceiling Mount MC-C","model":"","btus":0,"rebate":0,"price":656.19},{"brand":"Bryant","type":"Misc","name":"ERV Occupancy Sensor Wall Mount MC-W","model":"","btus":0,"rebate":0,"price":851.85},{"brand":"Bryant","type":"Misc","name":"Reframe out hatch","model":"","btus":0,"rebate":0,"price":375.0},{"brand":"Bryant","type":"Misc","name":"iWave","model":"","btus":0,"rebate":0,"price":675.0},{"brand":"Bryant","type":"Misc","name":"Old System Removal/ system (does not include boilers, oil tanks or siding repairs)","model":"","btus":0,"rebate":0,"price":498.0}]</script>
+<script id="type-labels" type="application/json">{"B_Single_Wall":"Wall Mount \u2014 Single Zone","B_Single_Floor":"Floor Mount \u2014 Single Zone","B_Single_Ceiling_Cassette":"Ceiling Cassette \u2014 Single Zone","B_MultiZ_Condenser":"Multi-Zone Condenser (Outdoor)","B_MultiZ_Wall":"Multi-Zone Wall Mount (Indoor)","B_MultiZ_Ceiling_Cassette":"Multi-Zone Ceiling Cassette","B_MultiZ_Floor":"Multi-Zone Floor Mount","B_MultiZ_HighStatic":"Multi-Zone High Static Duct","B_MultiZ_Central":"Multi-Zone Central Air Handler","B_Highstatic_Duct":"High Static Ductwork","B_Central_Systems":"Central Systems","Single_Wall":"Wall Mount \u2014 Single Zone","Single_Ceiling_Cassette":"Ceiling Cassette \u2014 Single Zone","Multizone_Condenser":"Multi-Zone Condenser (Outdoor)","Multizone_Wall":"Multi-Zone Wall Mount (Indoor)","Multizone_Ceiling_Cassette":"Multi-Zone Ceiling Cassette","Multizone_MidStatic":"Multi-Zone Mid-Static Duct","MidStatic_Duct":"Mid-Static Ductwork","F_Central_Systems":"Central Systems (Fujitsu)","M_Single_Wall":"Wall Mount \u2014 Single Zone","M_Single_Floor":"Floor Mount \u2014 Single Zone","M_Single_Ceiling_Cassette":"Ceiling Cassette \u2014 Single Zone","M_Multizone_Condenser":"Multi-Zone Condenser (Outdoor)","M_Multizone_Wall":"Multi-Zone Wall Mount (Indoor)","M_Multizone_Ceiling_Cassette":"Multi-Zone Ceiling Cassette","M_Multizone_Floor":"Multi-Zone Floor Mount","M_Multizone_MidStatic":"Multi-Zone Mid-Static Duct","M_Multizone_Central":"Multi-Zone Central Air Handler","M_MidStatic_Duct":"Mid-Static Ductwork","M_Central_Systems":"Central Systems (Mitsubishi)","M_Controls":"Controls","Controls":"Controls","Duct":"Ductwork","Electrical":"Electrical","Misc":"Miscellaneous","VRF_Condenser":"VRF Condenser (Outdoor)","VRF_Wall":"VRF Wall Mount","VRF_Cassette":"VRF Ceiling Cassette","VRF_Floor_Ceiling":"VRF Floor/Ceiling","VRF_MidStaticDuct":"VRF Mid-Static Duct","VRF_HighStaticDuct":"VRF High-Static Duct","VRF_Central_Multiposition":"VRF Central Multiposition","VRF_Misc":"VRF Miscellaneous","VRF_OUTDOOR_AIR":"VRF Outdoor Air","VRF_Controls":"VRF Controls","VRF_Duct":"VRF Ductwork","VRF_Electrical":"VRF Electrical"}</script>
+<script type="text/babel">
+const {useState,useCallback,useMemo,useEffect} = React;
+const CATALOG = JSON.parse(document.getElementById('catalog-data').textContent);
+const TYPE_LABELS = JSON.parse(document.getElementById('type-labels').textContent);
+const fmt = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n||0);
+const today = () => new Date().toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'});
+const uid = () => Math.random().toString(36).slice(2,8);
+const BRANDS=['Bryant','Fujitsu','Mitsubishi'];
+const SITES=['Primary Home','Rental Property','Commercial','New Construction'];
+const FUELS=['Oil','Natural Gas','Propane','Electric','Electric/Propane/Oil'];
+const ACS=["Window AC's",'Central AC','No AC','Mini-Split'];
+const REBATES=['No Rebate','MassSave','MassSave + HEAR','Clean Heat Standard','Income Qualified'];
+const FINS=['Self (Cash, Check, CC)','Heat Loan (0% HEAR)','920: No Interest if Paid in Full within 6 M','GreenSky','Other'];
+const RPAID=['Company','Customer'];
+const DIFFS=['Standard','Hard','Custom'];
+const ELEC=['Disconnect Only','New Circuit','Sub Panel','No Electrical'];
+const CTRLS=['No','MHK2','Mitsubishi Controls','Fujitsu Controls','Smart Thermostat'];
+
+function getTypes(brand){
+  const seen=new Set();
+  return CATALOG.filter(i=>i.brand===brand).map(i=>i.type).filter(t=>seen.has(t)?false:seen.add(t));
+}
+function getModels(brand,type){return CATALOG.filter(i=>i.brand===brand&&i.type===type);}
+function tl(t){return TYPE_LABELS[t]||t;}
+
+const emptyItem=()=>({id:uid(),type:'',model:'',name:'',qty:1,price:0,rebate:0,location:'',notes:''});
+const defCust=()=>({name:'',street:'',city:'',state:'MA',zip:'',email:'',phone:''});
+const defCfg=()=>({brand:'Bryant',siteType:'Primary Home',difficulty:'Standard',fuelType:'Oil',
+  acType:"Window AC's",rebateCriteria:'No Rebate',financing:'Self (Cash, Check, CC)',
+  rebatePaidTo:'Company',companyId:'',invoiceNum:'',date:today(),
+  electrical:'Disconnect Only',controls:'No',woNotes:''});
+const defQb=()=>({realm:'',token:'',customersTable:'',nameField:6,emailField:7,phoneField:8,streetField:9,cityField:10,
+  quotesTable:'',qCustomerField:6,qInvoiceField:7,qDateField:8,qTotalField:9,qPdfField:10,
+  woTable:'',woCustomerField:6,woQuoteField:7,woDateField:8,woPdfField:9});
+
+const load=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d();}catch{return d();}};
+
+// PDF generation
+async function genPdf(elId){
+  const el=document.getElementById(elId);
+  el.style.display='block';
+  const canvas=await html2canvas(el,{scale:2,useCORS:true,logging:false,backgroundColor:'#ffffff'});
+  el.style.display='none';
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF('p','mm','letter');
+  const pw=pdf.internal.pageSize.getWidth();
+  const ph=pdf.internal.pageSize.getHeight();
+  const iw=pw, ih=(canvas.height*pw)/canvas.width;
+  if(ih<=ph){
+    pdf.addImage(canvas.toDataURL('image/jpeg',.92),'JPEG',0,0,iw,ih);
+  } else {
+    let y=0,rem=ih;
+    while(rem>0){
+      pdf.addImage(canvas.toDataURL('image/jpeg',.92),'JPEG',0,-y,iw,ih);
+      rem-=ph; y+=ph;
+      if(rem>0) pdf.addPage();
+    }
+  }
+  return pdf.output('arraybuffer');
+}
+
+// QB API
+async function qbReq(path,method,body,s){
+  const r=await fetch('https://api.quickbase.com/v1'+path,{
+    method,headers:{'Authorization':'QB-USER-TOKEN '+s.token,'QB-Realm-Hostname':s.realm+'.quickbase.com','Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined
+  });
+  if(\!r.ok) throw new Error('QB '+r.status+': '+await r.text());
+  return r.json();
+}
+async function qbFile(tbl,rid,fid,buf,name,s){
+  const r=await fetch(`https://api.quickbase.com/v1/files/${tbl}/${rid}/${fid}/0`,{
+    method:'POST',
+    headers:{'Authorization':'QB-USER-TOKEN '+s.token,'QB-Realm-Hostname':s.realm+'.quickbase.com',
+              'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="'+name+'"'},
+    body:buf
+  });
+  if(\!r.ok) throw new Error('File upload '+r.status);
+  return r.json();
+}
+
+// Print HTML builders
+function quotePrintHtml(c,cfg,items,sub,reb){
+  const dep=sub*.3,bal=sub*.7,ar=sub-reb;
+  const rows=items.filter(i=>i.model).map(i=>`
+    <tr><td>${i.qty}</td>
+    <td><b>${i.model}</b><br><span style="color:#555;font-size:11px">${i.name}</span></td>
+    <td>${i.location||'—'}</td>
+    <td style="text-align:right">${fmt(i.price)}</td>
+    <td style="text-align:right"><b>${fmt(i.qty*i.price)}</b></td></tr>`).join('');
+  return `<div style="padding:24px;font-family:Arial,sans-serif;font-size:12px;color:#111;width:768px">
+  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:16px">
+    <div><div style="font-size:22px;font-weight:bold;color:#16a34a">Modern Energy LLC</div>
+    <div>24 Rockdale St, Worcester, MA 01606</div><div>508-449-0449 | www.modernenergynow.com</div></div>
+    <div style="text-align:right"><div style="font-size:20px;font-weight:bold">QUOTE</div>
+    <div>Date: ${cfg.date}</div>${cfg.invoiceNum?'<div>Invoice #: '+cfg.invoiceNum+'</div>':''}
+    ${cfg.companyId?'<div>Company ID: '+cfg.companyId+'</div>':''}</div>
+  </div>
+  <div style="display:flex;gap:24px;margin-bottom:16px">
+    <div style="flex:1"><b style="border-bottom:1px solid #ccc;display:block;margin-bottom:6px;padding-bottom:3px">Customer</b>
+    <div><b>${c.name}</b></div><div>${c.street}</div>
+    ${c.city?'<div>'+c.city+', '+c.state+' '+c.zip+'</div>':''}
+    ${c.email?'<div>'+c.email+'</div>':''}${c.phone?'<div>'+c.phone+'</div>':''}</div>
+    <div style="flex:1"><b style="border-bottom:1px solid #ccc;display:block;margin-bottom:6px;padding-bottom:3px">Job Details</b>
+    <div>Brand: ${cfg.brand}</div><div>Site: ${cfg.siteType}</div><div>Difficulty: ${cfg.difficulty}</div>
+    <div>Fuel: ${cfg.fuelType}</div>${cfg.rebateCriteria\!='No Rebate'?'<div>Rebate: '+cfg.rebateCriteria+'</div>':''}
+    <div>Financing: ${cfg.financing}</div></div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;margin:12px 0">
+    <thead><tr>
+      <th style="background:#111;color:#fff;padding:6px 8px;font-size:11px;text-align:left;width:35px">Qty</th>
+      <th style="background:#111;color:#fff;padding:6px 8px;font-size:11px;text-align:left">Model / Description</th>
+      <th style="background:#111;color:#fff;padding:6px 8px;font-size:11px;text-align:left;width:100px">Location</th>
+      <th style="background:#111;color:#fff;padding:6px 8px;font-size:11px;text-align:right;width:80px">Unit Price</th>
+      <th style="background:#111;color:#fff;padding:6px 8px;font-size:11px;text-align:right;width:90px">Total</th>
+    </tr></thead>
+    <tbody>${rows}
+    <tr><td colspan="2" style="padding:6px 8px;font-style:italic;color:#555;border-bottom:1px solid #eee">Installation</td>
+    <td colspan="3" style="padding:6px 8px;color:#555;border-bottom:1px solid #eee;font-size:11px">
+    Includes all designs, permits, installation of equipment &amp; linesets, line hide, electrical disconnects, drains, and communication cable.</td></tr>
+    </tbody>
+  </table>
+  <div style="margin-left:auto;max-width:280px;margin-top:16px;font-size:13px">
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>Subtotal:</span><span><b>${fmt(sub)}</b></span></div>
+    ${reb>0?'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;color:#16a34a"><span>Available Rebates:</span><span>-'+fmt(reb)+'</span></div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>After Rebates:</span><span><b>'+fmt(ar)+'</b></span></div>':''}
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>Deposit (30%):</span><span>${fmt(dep)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;background:#f9f9f9;font-weight:bold"><span>Balance Due (70%):</span><span>${fmt(bal)}</span></div>
+  </div>
+  <div style="margin-top:24px;font-size:10px;color:#444;border-top:1px solid #ccc;padding-top:10px">
+  <b>Terms:</b> 30% deposit due upon acceptance. 70% due upon delivery and start of installation. One-year labor warranty. All equipment warranties by manufacturer. Rebates are time sensitive — Modern Energy assists in preparation; customer participation required.</div>
+  <div style="margin-top:20px;font-size:12px">Customer Signature: ______________________________________ Date: ________________</div>
+</div>`;
+}
+
+function woPrintHtml(c,cfg,items){
+  const rows=items.filter(i=>i.model).map(i=>`
+    <tr><td style="padding:5px 8px;border-bottom:1px solid #eee">${i.qty}</td>
+    <td style="padding:5px 8px;border-bottom:1px solid #eee"><b>${i.model}</b><br><span style="color:#555;font-size:11px">${i.name}</span>${i.notes?'<br><i style="color:#888;font-size:10px">'+i.notes+'</i>':''}</td>
+    <td style="padding:5px 8px;border-bottom:1px solid #eee">${i.location||''}</td></tr>`).join('');
+  return `<div style="padding:24px;font-family:Arial,sans-serif;font-size:12px;color:#111;width:768px">
+  <div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:16px">
+    <div><div style="font-size:22px;font-weight:bold;color:#16a34a">Modern Energy LLC</div>
+    <div>24 Rockdale St, Worcester, MA 01606</div><div>Phone: (508) 449-0449</div></div>
+    <div style="font-size:20px;font-weight:bold;align-self:flex-end">WORK ORDER</div>
+  </div>
+  <div style="margin-bottom:12px">
+    <div><b>Name:</b> ${c.name}</div>
+    <div><b>Address:</b> ${[c.street,c.city,c.state,c.zip].filter(Boolean).join(', ')}</div>
+    ${c.phone?'<div><b>Phone:</b> '+c.phone+'</div>':''}
+  </div>
+  <div style="margin-bottom:10px"><b>Manufacturer:</b> ${cfg.brand}</div>
+  <div style="font-weight:bold;margin-bottom:6px">Equipment:</div>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:16px">
+    <thead><tr>
+      <th style="background:#111;color:#fff;padding:5px 8px;font-size:11px;text-align:left;width:40px">Qty</th>
+      <th style="background:#111;color:#fff;padding:5px 8px;font-size:11px;text-align:left">Description</th>
+      <th style="background:#111;color:#fff;padding:5px 8px;font-size:11px;text-align:left;width:120px">Location</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div style="display:flex;gap:40px;margin-bottom:12px">
+    <div><b>Electrical:</b> ${cfg.electrical}</div>
+    <div><b>Controls:</b> ${cfg.controls}</div>
+  </div>
+  ${cfg.woNotes?'<div style="margin-bottom:12px"><b>Notes:</b><div style="margin-top:4px;padding:8px;border:1px solid #ccc;border-radius:4px;min-height:40px">'+cfg.woNotes+'</div></div>':''}
+  <div style="font-size:10px;color:#444;border-top:1px solid #ccc;padding-top:10px;margin-bottom:16px">
+  By allowing Modern Energy LLC to enter your home and install the equipment listed above, you acknowledge and agree to accept the installation as listed above and agree that Modern Energy LLC is not liable for any damages, issues, or concerns that may arise during or after the installation. Any claims or disputes should be directed to the Worcester Community Action Council (WCAC).</div>
+  <div style="display:flex;justify-content:space-between;font-size:12px">
+    <div>Signature of Homeowner: ___________________________________</div>
+    <div>Date: _______________________</div>
+  </div>
+</div>`;
+}
+
+// ---- MAIN APP ----
+function App(){
+  const [cust,setCust]=useState(()=>load('me_c',defCust));
+  const [cfg,setCfg]=useState(()=>load('me_cfg',defCfg));
+  const [items,setItems]=useState(()=>load('me_i',()=>[]));
+  const [qb,setQb]=useState(()=>load('me_qb',defQb));
+  const [tab,setTab]=useState('quote');
+  const [showSettings,setShowSettings]=useState(false);
+  const [syncLog,setSyncLog]=useState([]);
+  const [syncing,setSyncing]=useState(false);
+  const [showSync,setShowSync]=useState(false);
+
+  useEffect(()=>{localStorage.setItem('me_c',JSON.stringify(cust));},[cust]);
+  useEffect(()=>{localStorage.setItem('me_cfg',JSON.stringify(cfg));},[cfg]);
+  useEffect(()=>{localStorage.setItem('me_i',JSON.stringify(items));},[items]);
+  useEffect(()=>{localStorage.setItem('me_qb',JSON.stringify(qb));},[qb]);
+
+  const sub=useMemo(()=>items.reduce((s,i)=>s+(i.qty||0)*(i.price||0),0),[items]);
+  const reb=useMemo(()=>items.reduce((s,i)=>s+(i.qty||0)*(i.rebate||0),0),[items]);
+
+  const sc=(k,v)=>setCust(c=>({...c,[k]:v}));
+  const sf=(k,v)=>setCfg(c=>({...c,[k]:v}));
+  const addItem=()=>setItems(it=>[...it,emptyItem()]);
+  const delItem=id=>setItems(it=>it.filter(i=>i.id\!==id));
+  const updItem=(id,k,v)=>setItems(it=>it.map(i=>i.id===id?{...i,[k]:v}:i));
+  const pickModel=(id,m)=>{
+    const f=CATALOG.find(c=>c.model===m);
+    if(f) setItems(it=>it.map(i=>i.id===id?{...i,model:f.model,name:f.name,price:f.price,rebate:f.rebate,type:f.type}:i));
+  };
+
+  const log=msg=>setSyncLog(l=>[...l,msg]);
+
+  const doSync=async()=>{
+    if(\!qb.realm||\!qb.token){alert('Configure Quickbase settings first.');return;}
+    if(\!cust.name){alert('Enter a customer name first.');return;}
+    setShowSync(true);setSyncing(true);setSyncLog([]);
+    try{
+      log('Generating Quote PDF...');
+      document.getElementById('pq').innerHTML=quotePrintHtml(cust,cfg,items,sub,reb);
+      const qPdf=await genPdf('pq');
+      log('✓ Quote PDF ready');
+      log('Generating Work Order PDF...');
+      document.getElementById('pw').innerHTML=woPrintHtml(cust,cfg,items);
+      const wPdf=await genPdf('pw');
+      log('✓ Work Order PDF ready');
+      log('Finding/creating customer in Quickbase...');
+      let custId;
+      try{
+        const res=await qbReq('/records/query','POST',{from:qb.customersTable,where:`{${qb.nameField}.CT.'${cust.name}'}`,select:[3]},qb);
+        custId=res.data&&res.data.length>0?res.data[0]['3'].value:null;
+      }catch(e){custId=null;}
+      if(\!custId){
+        const cr=await qbReq('/records','POST',{to:qb.customersTable,data:[{[qb.nameField]:{value:cust.name},[qb.emailField]:{value:cust.email},[qb.phoneField]:{value:cust.phone},[qb.streetField]:{value:cust.street},[qb.cityField]:{value:cust.city+', '+cust.state+' '+cust.zip}}]},qb);
+        custId=cr.metadata.createdRecordIds[0];
+        log('✓ New customer created (ID: '+custId+')');
+      } else {log('✓ Customer found (ID: '+custId+')');}
+      log('Creating Quote record...');
+      const qr=await qbReq('/records','POST',{to:qb.quotesTable,data:[{[qb.qCustomerField]:{value:custId},[qb.qInvoiceField]:{value:cfg.invoiceNum||''},[qb.qDateField]:{value:cfg.date},[qb.qTotalField]:{value:sub}}]},qb);
+      const qid=qr.metadata.createdRecordIds[0];
+      log('✓ Quote record created (ID: '+qid+')');
+      const fname=cust.name.replace(/\s+/g,'_');
+      log('Uploading Quote PDF...');
+      await qbFile(qb.quotesTable,qid,qb.qPdfField,qPdf,`Quote_${fname}_${cfg.date.replace(/\//g,'-')}.pdf`,qb);
+      log('✓ Quote PDF uploaded');
+      log('Creating Work Order record...');
+      const wr=await qbReq('/records','POST',{to:qb.woTable,data:[{[qb.woCustomerField]:{value:custId},[qb.woQuoteField]:{value:qid},[qb.woDateField]:{value:cfg.date}}]},qb);
+      const wid=wr.metadata.createdRecordIds[0];
+      log('✓ Work Order record created (ID: '+wid+')');
+      log('Uploading Work Order PDF...');
+      await qbFile(qb.woTable,wid,qb.woPdfField,wPdf,`WorkOrder_${fname}_${cfg.date.replace(/\//g,'-')}.pdf`,qb);
+      log('✓ Work Order PDF uploaded');
+      log('🎉 Sync complete\! Both PDFs are now in Quickbase linked to '+cust.name+'.');
+    }catch(e){log('❌ Error: '+e.message);}
+    setSyncing(false);
+  };
+
+  const printQ=()=>{
+    document.getElementById('pq').innerHTML=quotePrintHtml(cust,cfg,items,sub,reb);
+    document.getElementById('pq').style.display='block';
+    window.print();
+    setTimeout(()=>document.getElementById('pq').style.display='none',500);
+  };
+  const printW=()=>{
+    document.getElementById('pw').innerHTML=woPrintHtml(cust,cfg,items);
+    document.getElementById('pw').style.display='block';
+    window.print();
+    setTimeout(()=>document.getElementById('pw').style.display='none',500);
+  };
+  const newQ=()=>{if(\!confirm('Start a new quote? All current data will be cleared.'))return;setCust(defCust());setCfg(defCfg());setItems([]);};
+
+  const btnStyle=(bg,fg='#fff')=>({padding:'7px 14px',borderRadius:6,fontSize:13,fontWeight:600,cursor:'pointer',border:'none',background:bg,color:fg});
+
+  return(
+    <div style={{minHeight:'100vh',background:'#f1f5f9'}}>
+      <div style={{background:'#fff',borderBottom:'2px solid #16a34a',padding:'0 16px',display:'flex',alignItems:'center',justifyContent:'space-between',height:54,position:'sticky',top:0,zIndex:50,boxShadow:'0 1px 3px rgba(0,0,0,.08)'}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <span style={{fontWeight:'bold',fontSize:17,color:'#16a34a'}}>Modern Energy</span>
+          <span style={{color:'#94a3b8',fontSize:13}}>Quote Tool</span>
+        </div>
+        <div style={{display:'flex',gap:6}}>
+          <button style={btnStyle('#e2e8f0','#334155')} onClick={newQ}>+ New</button>
+          <button style={btnStyle('#e2e8f0','#334155')} onClick={printQ}>🖨 Quote PDF</button>
+          <button style={btnStyle('#e2e8f0','#334155')} onClick={printW}>🖨 Work Order PDF</button>
+          <button style={btnStyle('#2563eb')} onClick={doSync}>☁ Sync to Quickbase</button>
+          <button style={btnStyle('#475569')} onClick={()=>setShowSettings(true)}>⚙ QB Settings</button>
+        </div>
+      </div>
+      <div style={{background:'#fff',borderBottom:'1px solid #e2e8f0',padding:'0 16px',display:'flex'}}>
+        {[['quote','📋 Quote'],['workorder','🔧 Work Order']].map(([t,lbl])=>(
+          <button key={t} onClick={()=>setTab(t)} style={{padding:'11px 18px',border:'none',background:'none',cursor:'pointer',fontWeight:tab===t?700:400,color:tab===t?'#16a34a':'#64748b',borderBottom:tab===t?'2px solid #16a34a':'2px solid transparent',fontSize:13}}>
+            {lbl}
+          </button>
+        ))}
+      </div>
+      <div style={{maxWidth:1200,margin:'0 auto',padding:'16px 14px 80px'}}>
+        {tab==='quote'&&<QuoteTab cust={cust} sc={sc} cfg={cfg} sf={sf} items={items} addItem={addItem} delItem={delItem} updItem={updItem} pickModel={pickModel} sub={sub} reb={reb}/>}
+        {tab==='workorder'&&<WorkOrderTab cust={cust} cfg={cfg} sf={sf} items={items}/>}
+      </div>
+      {showSettings&&<SettingsModal qb={qb} setQb={setQb} onClose={()=>setShowSettings(false)}/>}
+      {showSync&&(
+        <div className="modal-bg">
+          <div className="modal">
+            <h3 style={{margin:'0 0 14px',fontSize:17}}>Quickbase Sync</h3>
+            <div style={{background:'#f8fafc',borderRadius:6,padding:12,minHeight:100,maxHeight:300,overflowY:'auto',fontFamily:'monospace',fontSize:12.5}}>
+              {syncLog.map((l,i)=><div key={i} style={{padding:'2px 0',color:l.startsWith('❌')?'#dc2626':l.startsWith('🎉')?'#16a34a':'#1e293b'}}>{l}</div>)}
+              {syncLog.length===0&&<span style={{color:'#94a3b8'}}>Starting...</span>}
+            </div>
+            {\!syncing&&<button onClick={()=>{setShowSync(false);setSyncLog([]);}} style={{marginTop:14,padding:'8px 20px',borderRadius:6,border:'none',background:'#16a34a',color:'#fff',fontWeight:700,cursor:'pointer'}}>Close</button>}
+            {syncing&&<div style={{marginTop:12,color:'#64748b',fontSize:12}}>Processing, please wait…</div>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QuoteTab({cust,sc,cfg,sf,items,addItem,delItem,updItem,pickModel,sub,reb}){
+  const dep=sub*.3,bal=sub*.7,ar=sub-reb;
+  return(
+    <div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+        <div className="card">
+          <div style={{fontWeight:700,fontSize:13,marginBottom:12,color:'#1e293b'}}>Customer Information</div>
+          <F label="Customer Name" value={cust.name} onChange={v=>sc('name',v)}/>
+          <F label="Street Address" value={cust.street} onChange={v=>sc('street',v)}/>
+          <div style={{display:'grid',gridTemplateColumns:'2fr 1fr 1fr',gap:8}}>
+            <F label="City" value={cust.city} onChange={v=>sc('city',v)}/>
+            <F label="State" value={cust.state} onChange={v=>sc('state',v)}/>
+            <F label="Zip" value={cust.zip} onChange={v=>sc('zip',v)}/>
+          </div>
+          <F label="Email" value={cust.email} onChange={v=>sc('email',v)} type="email"/>
+          <F label="Phone" value={cust.phone} onChange={v=>sc('phone',v)} type="tel"/>
+        </div>
+        <div className="card">
+          <div style={{fontWeight:700,fontSize:13,marginBottom:12,color:'#1e293b'}}>Quote Configuration</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+            <F label="Invoice #" value={cfg.invoiceNum} onChange={v=>sf('invoiceNum',v)}/>
+            <F label="Company ID" value={cfg.companyId} onChange={v=>sf('companyId',v)}/>
+            <F label="Date" value={cfg.date} onChange={v=>sf('date',v)}/>
+            <S label="Brand" value={cfg.brand} opts={BRANDS} onChange={v=>sf('brand',v)}/>
+            <S label="Site Type" value={cfg.siteType} opts={SITES} onChange={v=>sf('siteType',v)}/>
+            <S label="Difficulty" value={cfg.difficulty} opts={DIFFS} onChange={v=>sf('difficulty',v)}/>
+            <S label="Fuel Type" value={cfg.fuelType} opts={FUELS} onChange={v=>sf('fuelType',v)}/>
+            <S label="Current AC" value={cfg.acType} opts={ACS} onChange={v=>sf('acType',v)}/>
+            <S label="Rebate Criteria" value={cfg.rebateCriteria} opts={REBATES} onChange={v=>sf('rebateCriteria',v)}/>
+            <S label="Financing" value={cfg.financing} opts={FINS} onChange={v=>sf('financing',v)}/>
+            <S label="Rebate Paid To" value={cfg.rebatePaidTo} opts={RPAID} onChange={v=>sf('rebatePaidTo',v)}/>
+            <S label="Electrical" value={cfg.electrical} opts={ELEC} onChange={v=>sf('electrical',v)}/>
+          </div>
+        </div>
+      </div>
+      <div className="card">
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+          <div style={{fontWeight:700,fontSize:13,color:'#1e293b'}}>Equipment Line Items <span style={{color:'#94a3b8',fontWeight:400,fontSize:12}}>({cfg.brand})</span></div>
+          <button onClick={addItem} style={{padding:'6px 14px',borderRadius:6,border:'none',background:'#16a34a',color:'#fff',fontWeight:700,fontSize:13,cursor:'pointer'}}>+ Add Item</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th style={{width:150}}>Type</th>
+            <th style={{width:'35%'}}>Model</th>
+            <th style={{width:50}}>Qty</th>
+            <th style={{width:90}}>Price</th>
+            <th style={{width:80}}>Rebate</th>
+            <th style={{width:90}}>Total</th>
+            <th style={{width:100}}>Location</th>
+            <th style={{width:28}}></th>
+          </tr></thead>
+          <tbody>
+            {items.map(item=>(
+              <LineRow key={item.id} item={item} brand={cfg.brand}
+                onDel={()=>delItem(item.id)}
+                onUpd={(k,v)=>updItem(item.id,k,v)}
+                onPick={m=>pickModel(item.id,m)}/>
+            ))}
+            {items.length===0&&(
+              <tr><td colSpan={8} style={{textAlign:'center',padding:'24px',color:'#94a3b8',fontStyle:'italic'}}>
+                No items yet — click "+ Add Item" to begin
+              </td></tr>
+            )}
+            <tr style={{background:'#f8fafc'}}>
+              <td colSpan={2} style={{padding:'8px 6px',fontStyle:'italic',color:'#64748b',fontSize:12}}>Installation (included)</td>
+              <td colSpan={5} style={{padding:'8px 6px',fontSize:11,color:'#64748b'}}>
+                All designs, permits, equipment installation, linesets, line hide, electrical disconnects, breakers, drains, and communication cable per manufacturer recommendations.
+              </td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style={{display:'flex',justifyContent:'flex-end'}}>
+        <div className="card" style={{minWidth:320,maxWidth:380}}>
+          <div style={{fontWeight:700,fontSize:13,marginBottom:12,color:'#1e293b'}}>Pricing Summary</div>
+          <SR label="Subtotal" val={sub} bold/>
+          {reb>0&&<><SR label="Available Rebates" val={-reb} color="#16a34a"/>
+          <SR label="Cost After Rebates" val={ar} bold/></>}
+          <SR label="Minimum Deposit (30%)" val={dep}/>
+          <SR label="Balance Due (70%)" val={bal} bold color="#1e293b"/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LineRow({item,brand,onDel,onUpd,onPick}){
+  const [search,setSearch]=useState(item.model||'');
+  const [open,setOpen]=useState(false);
+  const [filtered,setFiltered]=useState([]);
+  const types=getTypes(brand);
+
+  const handleType=t=>{onUpd('type',t);onUpd('model','');onUpd('name','');onUpd('price',0);onUpd('rebate',0);setSearch('');};
+  const handleSearch=v=>{
+    setSearch(v);
+    if(item.type){const ms=getModels(brand,item.type);const q=v.toLowerCase();setFiltered(ms.filter(m=>m.model.toLowerCase().includes(q)||m.name.toLowerCase().includes(q)));setOpen(true);}
+  };
+  const handleFocus=()=>{if(item.type){setFiltered(getModels(brand,item.type));setOpen(true);}};
+  const handlePick=m=>{setSearch(m.model);setOpen(false);onPick(m.model);};
+
+  return(
+    <tr>
+      <td>
+        <select value={item.type} onChange={e=>handleType(e.target.value)} style={{fontSize:12}}>
+          <option value="">— Select Type —</option>
+          {types.map(t=><option key={t} value={t}>{tl(t)}</option>)}
+        </select>
+      </td>
+      <td style={{position:'relative'}}>
+        <input value={search} placeholder={item.type?'Search model...':'Select type first'}
+          disabled={\!item.type}
+          onChange={e=>handleSearch(e.target.value)}
+          onFocus={handleFocus}
+          onBlur={()=>setTimeout(()=>setOpen(false),200)}
+          style={{fontSize:12}}/>
+        {open&&filtered.length>0&&(
+          <div style={{position:'absolute',top:'100%',left:0,right:0,background:'#fff',border:'1px solid #e2e8f0',borderRadius:6,zIndex:100,maxHeight:200,overflowY:'auto',boxShadow:'0 4px 16px rgba(0,0,0,.12)'}}>
+            {filtered.map(m=>(
+              <div key={m.model} onMouseDown={()=>handlePick(m)}
+                style={{padding:'6px 10px',fontSize:12,cursor:'pointer',borderBottom:'1px solid #f1f5f9'}}>
+                <div style={{fontWeight:600}}>{m.model}</div>
+                <div style={{color:'#64748b',fontSize:11}}>{m.name.slice(0,70)}{m.name.length>70?'…':''}</div>
+                <div style={{color:'#16a34a',fontSize:11}}>{fmt(m.price)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+        {item.name&&<div style={{fontSize:10,color:'#64748b',marginTop:2}}>{item.name.slice(0,60)}{item.name.length>60?'…':''}</div>}
+      </td>
+      <td><input type="number" min={1} value={item.qty} onChange={e=>onUpd('qty',parseInt(e.target.value)||1)} style={{width:46,fontSize:12,textAlign:'center'}}/></td>
+      <td style={{fontSize:12}}>{fmt(item.price)}</td>
+      <td style={{fontSize:12,color:'#16a34a'}}>{item.rebate>0?fmt(item.rebate):'—'}</td>
+      <td style={{fontSize:12,fontWeight:600}}>{fmt((item.qty||1)*(item.price||0))}</td>
+      <td><input value={item.location} placeholder="Room..." onChange={e=>onUpd('location',e.target.value)} style={{fontSize:12}}/></td>
+      <td><button onClick={onDel} style={{background:'none',border:'none',color:'#ef4444',cursor:'pointer',fontSize:18,padding:'0 2px',lineHeight:1}}>×</button></td>
+    </tr>
+  );
+}
+
+function WorkOrderTab({cust,cfg,sf,items}){
+  const filled=items.filter(i=>i.model);
+  return(
+    <div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+        <div className="card">
+          <div style={{fontWeight:700,fontSize:13,marginBottom:12,color:'#1e293b'}}>Customer (auto-filled from Quote)</div>
+          <div style={{fontSize:13,lineHeight:1.9}}>
+            <div><b>{cust.name||<span style={{color:'#94a3b8'}}>No name entered</span>}</b></div>
+            {cust.street&&<div>{cust.street}</div>}
+            {(cust.city||cust.state)&&<div>{cust.city}, {cust.state} {cust.zip}</div>}
+            {cust.email&&<div>{cust.email}</div>}
+            {cust.phone&&<div>{cust.phone}</div>}
+          </div>
+        </div>
+        <div className="card">
+          <div style={{fontWeight:700,fontSize:13,marginBottom:12,color:'#1e293b'}}>Installation Settings</div>
+          <S label="Electrical" value={cfg.electrical} opts={ELEC} onChange={v=>sf('electrical',v)}/>
+          <S label="Controls" value={cfg.controls} opts={CTRLS} onChange={v=>sf('controls',v)}/>
+        </div>
+      </div>
+      <div className="card">
+        <div style={{fontWeight:700,fontSize:13,marginBottom:12,color:'#1e293b'}}>Equipment — {cfg.brand}</div>
+        {filled.length===0?(
+          <div style={{color:'#94a3b8',fontStyle:'italic',fontSize:13}}>No equipment added yet. Go to Quote tab to add equipment.</div>
+        ):(
+          <table>
+            <thead><tr>
+              <th style={{width:50}}>Qty</th>
+              <th>Model / Description</th>
+              <th style={{width:130}}>Location</th>
+            </tr></thead>
+            <tbody>
+              {filled.map(item=>(
+                <tr key={item.id}>
+                  <td style={{fontSize:13}}>{item.qty}</td>
+                  <td><div style={{fontWeight:600,fontSize:13}}>{item.model}</div>
+                    <div style={{color:'#64748b',fontSize:12}}>{item.name}</div></td>
+                  <td style={{fontSize:13}}>{item.location||'—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      <div className="card">
+        <div style={{fontWeight:700,fontSize:13,marginBottom:8,color:'#1e293b'}}>Notes</div>
+        <textarea rows={4} value={cfg.woNotes||''} onChange={e=>sf('woNotes',e.target.value)}
+          placeholder="Installation notes, special instructions, customer requests..."/>
+      </div>
+      <div className="card" style={{background:'#f0fdf4',border:'1px solid #bbf7d0'}}>
+        <div style={{fontSize:11.5,color:'#15803d',lineHeight:1.6}}>
+          By allowing Modern Energy LLC to enter your home and install the equipment listed above, you acknowledge and agree to accept the installation as listed above and agree that Modern Energy LLC is not liable for any damages, issues, or concerns that may arise during or after the installation. Any claims or disputes should be directed to the Worcester Community Action Council (WCAC). Your acceptance of this disclaimer releases Modern Energy LLC from any liability in connection with the installation.
+        </div>
+        <div style={{marginTop:16,display:'flex',gap:40,fontSize:12}}>
+          <div>Signature of Homeowner: ___________________________</div>
+          <div>Date: _________________</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SettingsModal({qb,setQb,onClose}){
+  const [s,setS]=useState({...qb});
+  const [testR,setTestR]=useState('');
+  const [testing,setTesting]=useState(false);
+  const ss=(k,v)=>setS(p=>({...p,[k]:v}));
+  const save=()=>{setQb(s);onClose();};
+  const test=async()=>{
+    setTesting(true);setTestR('');
+    try{
+      const r=await fetch('https://api.quickbase.com/v1/tables?appId='+s.customersTable,{
+        headers:{'Authorization':'QB-USER-TOKEN '+s.token,'QB-Realm-Hostname':s.realm+'.quickbase.com'}
+      });
+      setTestR(r.ok?'✅ Connected\!':'❌ Error '+r.status+' — check realm/token');
+    }catch{setTestR('❌ Network error — ensure realm is correct');}
+    setTesting(false);
+  };
+  const gi=(label,key,type='text')=>(
+    <div><div className="fl">{label}</div>
+    <input type={type} value={s[key]||''} onChange={e=>ss(key,type==='number'?+e.target.value:e.target.value)}/></div>
+  );
+  return(
+    <div className="modal-bg">
+      <div className="modal">
+        <h3 style={{margin:'0 0 4px',fontSize:17}}>Quickbase Settings</h3>
+        <p style={{color:'#64748b',fontSize:12,margin:'0 0 18px'}}>
+          Connect your Quickbase app to enable one-click PDF sync.{' '}
+          <a href="https://developer.quickbase.com/auth" target="_blank" style={{color:'#2563eb'}}>Get your user token →</a>
+        </p>
+        <div style={{borderBottom:'1px solid #e2e8f0',marginBottom:14,paddingBottom:14}}>
+          <div style={{fontWeight:700,fontSize:12,marginBottom:8,color:'#1e293b'}}>CONNECTION</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+            {gi('Realm (e.g. modernenergynow)','realm')}
+            {gi('User Token','token','password')}
+          </div>
+          <div style={{marginTop:8,display:'flex',gap:10,alignItems:'center'}}>
+            <button onClick={test} disabled={testing} style={{padding:'5px 12px',borderRadius:5,border:'none',background:'#e2e8f0',cursor:'pointer',fontSize:12,fontWeight:600}}>
+              {testing?'Testing…':'Test Connection'}
+            </button>
+            {testR&&<span style={{fontSize:12}}>{testR}</span>}
+          </div>
+        </div>
+        <div style={{borderBottom:'1px solid #e2e8f0',marginBottom:14,paddingBottom:14}}>
+          <div style={{fontWeight:700,fontSize:12,marginBottom:8,color:'#1e293b'}}>CUSTOMERS TABLE</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8}}>
+            {gi('Table ID','customersTable')}
+            {gi('Name Field #','nameField','number')}
+            {gi('Email Field #','emailField','number')}
+            {gi('Phone Field #','phoneField','number')}
+            {gi('Street Field #','streetField','number')}
+            {gi('City/State Field #','cityField','number')}
+          </div>
+        </div>
+        <div style={{borderBottom:'1px solid #e2e8f0',marginBottom:14,paddingBottom:14}}>
+          <div style={{fontWeight:700,fontSize:12,marginBottom:8,color:'#1e293b'}}>QUOTES TABLE</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8}}>
+            {gi('Table ID','quotesTable')}
+            {gi('Customer Ref Field #','qCustomerField','number')}
+            {gi('Invoice Field #','qInvoiceField','number')}
+            {gi('Date Field #','qDateField','number')}
+            {gi('Total Field #','qTotalField','number')}
+            {gi('PDF File Field #','qPdfField','number')}
+          </div>
+        </div>
+        <div style={{marginBottom:18}}>
+          <div style={{fontWeight:700,fontSize:12,marginBottom:8,color:'#1e293b'}}>WORK ORDERS TABLE</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8}}>
+            {gi('Table ID','woTable')}
+            {gi('Customer Ref Field #','woCustomerField','number')}
+            {gi('Quote Ref Field #','woQ
